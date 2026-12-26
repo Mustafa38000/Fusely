@@ -15,16 +15,28 @@ DefaultDirName={autopf}\Fusely
 DefaultGroupName=Fusely
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
+#if VER >= EncodeVer(6,3,0)
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+#else
+ArchitecturesAllowed=x64
+ArchitecturesInstallIn64BitMode=x64
+#endif
 MinVersion=10.0.17763
 OutputBaseFilename=Fusely-{#AppVersion}-x64-Setup
 SetupIconFile={#PayloadDir}\fusely.ico
 UninstallDisplayIcon={app}\fusely.exe
 UninstallDisplayName=Fusely
+#if VER >= EncodeVer(6,6,0)
 WizardStyle=modern dark includetitlebar
+#endif
+#if VER < EncodeVer(6,6,0)
+WizardStyle=modern
+#endif
+#if VER >= EncodeVer(6,7,0)
 WizardBackColor=black
 WizardImageBackColor=black
+#endif
 WizardSmallImageFile=..\..\app\src-tauri\icons\64x64.png
 WizardImageFile=..\..\app\src-tauri\icons\128x128.png
 WizardImageStretch=no
@@ -130,6 +142,7 @@ function RaiseSetupWindow(Wnd: HWND): Boolean;
 function SetupWindowPos(Wnd, InsertAfter: HWND; X, Y, W, H: Integer; Flags: Cardinal): Boolean;
   external 'SetWindowPos@user32.dll stdcall';
 
+#if VER >= EncodeVer(6,3,0)
 function HostNeedsUpdate: Boolean;
 var
   Path: String;
@@ -143,6 +156,13 @@ begin
       Result := True;
     end;
 end;
+#else
+{ An older compiler has no file hash: the helper is always replaced. }
+function HostNeedsUpdate: Boolean;
+begin
+  Result := True;
+end;
+#endif
 
 function FreshInstall: Boolean;
 begin

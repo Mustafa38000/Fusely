@@ -84,12 +84,12 @@ If a build needs a new dependency file, put a copy in the matching
 
 `Releases/<version>/` holds only finished files, with these names:
 
-| File | What it is | Size (5.3.2) |
+| File | What it is | Size (5.5.0) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 312,943,680 B |
-| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 17,536,959 B |
+| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 311,473,023 B |
+| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,066,296 B |
 | `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
-| `Fusely-<version>-firefox.zip` | extension for Firefox | 89,985 B |
+| `Fusely-<version>-firefox.zip` | extension for Firefox | 89,986 B |
 | `SHA256.txt` | hashes of the four files above | small |
 
 `SHA256.txt` format: one line per file, upper-case hash, two spaces, file name.
@@ -117,21 +117,33 @@ Both come from `packaging/windows/fusely.iss` with Inno Setup 6.
 
 ## 7. How to build a release
 
-Tools on this PC:
+Tools on this PC (as of 2026-12-27; this PC had no Rust, Node or Inno Setup):
 
-- Rust: `C:\Users\FUSORS\.cargo\bin`
-- Node: `C:\Users\FUSORS\AppData\Local\Temp\fusely-build\node`
-- Bun (Fastbuff): `%FREEBUFF_BUN%`. Use it for `bun add` when npm fails.
-- Inno Setup 6: `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`
+- Rust 1.101.0, GNU host: `C:\Users\FUSORS\.cargo\bin`. Installed per user
+  with `rustup-init -y --default-host x86_64-pc-windows-gnu --profile minimal`.
+  There is no Visual Studio and no MSVC toolchain on this PC.
+- Linker for the GNU target: WinLibs GCC 16.2.0 (UCRT) in
+  `%TEMP%\mingw\mingw64\bin`. Add it to `PATH` before `cargo build`.
+- Node: `%LOCALAPPDATA%\Programs\@codebufffreebuff-desktop\resources\node`
+  (there is no separate Node or npm install).
+- Bun (Fastbuff): `%FREEBUFF_BUN%`.
+- Inno Setup 6.0.5, unpacked from its installer with `innoextract` (the 6.7.4
+  installer needs admin): `%TEMP%\is605\app\ISCC.exe`. `%TEMP%` is wiped, so
+  keep that folder or install Inno Setup 6 for real before the next build.
+- Virus scanner: it blocks `esbuild.exe` and some `.exe` files in the project
+  folders ("spawn UNKNOWN", "Permission denied"). The extension build fails
+  there; the app build and the installers work.
 - Release script: `packaging/windows/build-release.ps1`. It finds the source
-  folder from its own path. Do not use the old copy in
-  `%LOCALAPPDATA%\Temp\fusely-build`: it has a fixed path to a folder that no
-  longer exists.
-- Node for the app build: `%LOCALAPPDATA%\Temp\fusely-build\node\node-v24.24.0-win-x64`.
-  Add it to `PATH`, because `tauri build` runs `npm run build`.
+  folder from its own path, finds ISCC in the usual places, and accepts the
+  MSVC or the GNU build output.
 
 Steps:
 
+0. Build from a path with no space in it, for example `C:\fbuild`: `windres`
+   fails on a path with a space, and `Source Code` has one. Copy the tree
+   without `target`, `node_modules` and `build`, then copy
+   `extension\build\chromium` and `firefox` back in, and build there. Copy
+   `fusely.exe` back to `target\x86_64-pc-windows-gnu\release`.
 1. Set the version in all four places, and keep them equal:
    `Cargo.toml`, `app/package.json`, `extension/package.json`, and
    `app/src-tauri/tauri.conf.json`.

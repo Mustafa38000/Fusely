@@ -1,15 +1,74 @@
 # Fusely roadmap
 
-Last updated: 2026-12-21. This file is the record of what Fusely has and what
+Last updated: 2026-12-27. This file is the record of what Fusely has and what
 comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/5.3.2` (version inside: `5.3.2`)
-- Current release: `Releases/5.3.2` (built 2026-12-22)
-- Status: 5.3.2. The Setup and the Update are built and hashed. They are not
-  installed on this PC yet, so the four fixes below are not verified in the
+- Current source: `Source Code/5.3.2` (version inside: `5.5.0`)
+- Current release: `Releases/5.5.0` (built 2026-12-27)
+- Status: 5.5.0. The Setup and the Update are built and hashed. They are not
+  installed on this PC yet, so none of the 5.5.0 changes are verified in the
   installed program.
+
+## 5.5.0 — automatic updates, compact menu, settings layout
+
+Date: 2026-12-27. Folder: `Releases/5.5.0`. Source: `Source Code/5.3.2`
+(the folder name is the old one; the tree holds 5.5.0).
+
+New:
+
+- Updates are mandatory. Fusely checks every hour whatever the installer task
+  said, downloads the signed installer in the background, and installs it by
+  itself as soon as no download is running. The setup runs without its own
+  window, and the new version starts in the tray. The window shows the phase
+  (downloading, downloaded and waiting, installing) and a note after a silent
+  update.
+- The Setup and the Update no longer offer the "hourly update checks" task; it
+  is always on.
+
+Changed:
+
+- Settings > Appearance: the progress styles are Lighting, Thunder, Simple.
+  Lightning is the default.
+- Settings > About: the name, version and links now sit beside the Updates
+  card, not above it. The hourly-check switch is gone from that page.
+- The right-click menu of the download list is more compact (24 px rows,
+  smaller text, tighter separators), so the last items fit without scrolling.
+
+Fixed:
+
+- Double-clicking a running download opened a second window for it. When its
+  progress window is open, Fusely now brings that window to the front.
+- The Thunder animation left a trail of the last frame on high-DPI screens
+  (125 %, 150 %, 200 %). The canvas is now cleared in full every frame.
+
+Files: Setup 311,473,023 B, Update 16,066,296 B, chromium zip 90,270 B,
+firefox zip 89,986 B, plus `SHA256.txt`.
+
+Hashes: Setup `2C855AB7…9072F3`, Update `A5320B96…D8ADCD`, chromium
+`D960DA66…53A290`, firefox `A4E500DB…9D91B8`.
+
+Built with:
+
+- Rust 1.101.0, `x86_64-pc-windows-gnu` target with WinLibs GCC 16.2.0, from a
+  copy of the source at `C:\fbuild` (the folder name `Source Code` has a space,
+  and `windres` cannot use a path with a space).
+- Inno Setup 6.0.5, unpacked from its installer with `innoextract` (6.7.4
+  needed admin rights, which were not given). `fusely.iss` now has version
+  checks, so 6.0.5 and 6.3+ both build it; with 6.0.5 the wizard is light
+  `modern`, not dark, and the helper file always replaces.
+
+Open items:
+
+- Install the Setup or the Update as admin and confirm: no update checkbox in
+  setup, About layout, Lightning default, compact menu, one window per
+  download, and no trail at 150 % scaling.
+- The automatic update loop is not tested against the live release feed: it
+  needs a newer signed release to try.
+- The browser extension zips were rebuilt from the 5.3.2 bundles with only the
+  manifest version changed, because the virus scanner on this PC blocks
+  `esbuild.exe` (no extension source changed in 5.5.0).
 
 ## 5.3.2 — extension reload, pause percent, video finalizing, resume state
 

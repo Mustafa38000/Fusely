@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "5.3.2"
+    [string]$Version = "5.5.0"
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -8,14 +8,30 @@ $fuselyRoot = Split-Path -Parent $sourceRoot
 $releases = Join-Path $fuselyRoot "Releases"
 $out = Join-Path $releases $Version
 $numericVersion = ($Version -replace '-.*$', '')
-$iscc = Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"
-if (!(Test-Path -LiteralPath $iscc)) { throw "ISCC not found at $iscc" }
+# Inno Setup 6: a per-user install, or the all-users one.
+$iscc = $null
+foreach ($candidate in @(
+    (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"),
+    (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"),
+    (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe")
+)) {
+    if ($candidate -and (Test-Path -LiteralPath $candidate)) { $iscc = $candidate; break }
+}
+if (!$iscc) { throw "ISCC not found. Install Inno Setup 6 first." }
 
-$releaseDir = Join-Path $root "target\x86_64-pc-windows-msvc\release"
-if (!(Test-Path (Join-Path $releaseDir "fusely.exe"))) { $releaseDir = Join-Path $root "target\release" }
+# The MSVC or the GNU build of the Rust workspace.
+$releaseDir = $null
+foreach ($candidate in @(
+    (Join-Path $root "target\x86_64-pc-windows-msvc\release"),
+    (Join-Path $root "target\x86_64-pc-windows-gnu\release"),
+    (Join-Path $root "target\release")
+)) {
+    if (Test-Path (Join-Path $candidate "fusely.exe")) { $releaseDir = $candidate; break }
+}
+if (!$releaseDir) { throw "fusely.exe not found: build the app first." }
 $appExe = Join-Path $releaseDir "fusely.exe"
-$hostExe = Join-Path $root "app\src-tauri\binaries\fusely-native-host-x86_64-pc-windows-msvc.exe"
-if (!(Test-Path -LiteralPath $hostExe)) { $hostExe = Join-Path $releaseDir "fusely-native-host.exe" }
+$hostCandidates = @(Get-ChildItem -Path (Join-Path $root "app\src-tauri\binaries") -Filter "fusely-native-host-*.exe" -ErrorAction SilentlyContinue)
+$hostExe = if ($hostCandidates.Count -gt 0) { $hostCandidates[0].FullName } else { Join-Path $releaseDir "fusely-native-host.exe" }
 $webview2 = Join-Path $fuselyRoot "Dependencies\4.0.0\Windows\MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
 foreach ($f in @($appExe, $hostExe, $webview2)) {
     if (!(Test-Path -LiteralPath $f)) { throw "Missing build input: $f" }

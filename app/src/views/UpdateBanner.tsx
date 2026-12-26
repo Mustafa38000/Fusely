@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { Icon } from "../design/icons";
 import { Modal } from "../components/Modal";
-import { api, inTauri, onAppEvent, type UpdateInfo, type UpdateState } from "../lib/api";
+import { api, inTauri, onAppEvent, type UpdateInfo, type UpdateState as AutoUpdate } from "../lib/api";
 import { t } from "../lib/i18n";
 import { openUrl } from "../lib/links";
 import { useApp } from "../lib/store";
@@ -20,7 +20,7 @@ interface UpdateState {
   error: string;
   /** What the updater does by itself: it checks every hour, downloads, and installs when no
    *  download is running. */
-  auto: UpdateState | null;
+  auto: AutoUpdate | null;
   justUpdated: boolean;
 }
 const useUpdate = create<UpdateState>(() => ({
@@ -104,7 +104,7 @@ export function UpdateBanner() {
     read();
     const timer = setInterval(read, 15000);
     let off: (() => void) | undefined;
-    void onAppEvent<UpdateState>("update-state", (s) => {
+    void onAppEvent<AutoUpdate>("update-state", (s) => {
       if (live) useUpdate.setState({ auto: s.phase ? s : null });
     }).then((remove) => { off = remove; });
     return () => { live = false; clearInterval(timer); off?.(); };

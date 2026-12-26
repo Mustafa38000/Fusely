@@ -490,7 +490,8 @@ async fn download_in_background(app: &AppHandle, info: &UpdateInfo) -> CmdResult
     use ring::digest::{Context, SHA256};
     use tokio::io::AsyncWriteExt;
 
-    let dir = app.state::<Core>().data_dir();
+    let core = app.state::<Core>();
+    let dir = core.data_dir();
     let Some(release) = control_center_update().await? else {
         return Ok(());
     };
@@ -571,7 +572,8 @@ async fn install_cached(app: &AppHandle, state: &UpdateState) -> CmdResult<()> {
     if !path.is_file() {
         return Err("The downloaded installer is missing.".into());
     }
-    let dir = app.state::<Core>().data_dir();
+    let core = app.state::<Core>();
+    let dir = core.data_dir();
     let installing = UpdateState { phase: "installing".into(), ..state.clone() };
     let _ = save_update_state(&dir, &installing);
     let _ = app.emit("update-state", &installing);
