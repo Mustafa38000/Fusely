@@ -1,0 +1,163 @@
+# Fusely roadmap
+
+Last updated: 2026-12-21. This file is the record of what Fusely has and what
+comes next. Add a new section for every release. Keep the newest at the top.
+
+## Current state
+
+- Current source: `Source Code/5.3.2` (version inside: `5.3.2`)
+- Current release: `Releases/5.3.2` (built 2026-12-22)
+- Status: 5.3.2. The Setup and the Update are built and hashed. They are not
+  installed on this PC yet, so the four fixes below are not verified in the
+  installed program.
+
+## 5.3.2 — extension reload, pause percent, video finalizing, resume state
+
+Date: 2026-12-22. Folder: `Releases/5.3.2`.
+
+Fixed:
+
+- The browser extension did not update on reload. The app now mirrors extension
+  files in place instead of swapping the whole folder, so Chrome reads the new
+  build.
+- A paused download flickered to an older percent. Pause now keeps the last
+  live percent and byte count.
+- A long video took too long to finalize. Videos longer than 10 minutes skip
+  the second `+faststart` pass.
+- A resumed video looked like it was fetching again. It now starts in the
+  downloading state.
+
+Files: Setup 312,943,680 B, Update 17,536,959 B, chromium zip 90,270 B,
+firefox zip 89,985 B, plus `SHA256.txt`.
+
+Hashes: Setup `FBB4EA3D…33B2269`, Update `B11E02CB…918BEE`, chromium
+`57F9A18B…5EFA1C`, firefox `0D6BB968…00C32A7`.
+
+Open items:
+
+- Install the Setup or the Update as admin and confirm: extension updates on
+  reload, paused rows keep their percent, long videos finalize faster, and
+  resumed videos show downloading.
+- The source folder is `Source Code/5.3.2` and holds version 5.3.2.
+
+## 5.3.0 — update banner and YouTube resume
+
+Date: 2026-12-21. Folder: `Releases/5.3.0`.
+
+Fixed:
+
+- The app asked for an update that was already installed. The saved update
+  entry is now cleared when an update installs, and any saved or offered
+  version that is not newer than the running one is ignored.
+- A YouTube video that failed with "Sign in to confirm you're not a bot" did not
+  resume. The video downloader now retries with the cookies of the browser that
+  holds the Fusely extension, but only when the user set no browser under
+  "Cookies from browser".
+
+Also in this build: the 5.2.0-beta changes (progress styles, live preview,
+optimistic pause, video percent) and the extension manifest version fix.
+
+Fixed late in this build:
+
+- The browser extension ignored the Fusely "Video button" settings. It now
+  takes the button look (pill or small icon) and the minimum video length from
+  the app. Coming back to the browser from the Fusely window picks up a switch
+  at once, not after a minute.
+
+Files: Setup 312,950,075 B, Update 17,543,352 B, chromium zip 90,119 B,
+firefox zip 89,842 B, plus `SHA256.txt`.
+
+Hashes: Setup `4B201805…FFBF79C`, Update `F93A4D10…E402B44D`, chromium
+`158E2552…EDA5819C`, firefox `65CD173C…B98254C`.
+
+Open items:
+
+- Install the Setup or the Update as admin and confirm: no update banner after
+  the update, a failed YouTube download resumes, the video percent shows, and
+  pause looks instant.
+- The source folder is still named `5.1.2 - Copy`, but it holds version 5.3.0.
+
+## 5.2.0-beta — progress styles and a live preview
+
+Date: 2026-12-21. Folder: `Releases/5.2.0-beta`.
+
+New:
+
+- Three download progress styles: Thunder, Lightning and Simple. The user picks
+  one in Settings > Appearance.
+- Odometer-style percent counter that rolls to the new number.
+- Live preview in Settings that shows the selected style at a small scale
+  (552x256 window scaled to 0.6 inside a 332x154 frame).
+- Completion burst animation when a download finishes.
+- Brightness settings.
+
+Fixed:
+
+- The style choice did not save. The Rust settings type dropped the key when it
+  saved, so it was lost on restart. `prism-core/src/settings.rs` now has
+  `download_style`.
+- The Settings preview squeezed the label column, so the text broke to one word
+  per line. The preview now sits in its own fixed frame.
+- The extension failed to load with "Required value 'version' is missing or
+  invalid". The manifest carried `5.2.0-beta`, which Chrome rejects.
+  `extension/build.mjs` now writes the numeric part only.
+
+Files: Setup 312,939,922 B, Update 17,533,199 B, chromium zip 89,810 B,
+firefox zip 89,532 B, plus `SHA256.txt`.
+
+Open items:
+
+- Install the Setup as admin and confirm the program, the style saving after a
+  restart, and the extension load in Chrome.
+- Fold these changes into the 5.2.0 final release.
+
+## 5.1.2
+
+Date: 2026-12-18. Folder: `Releases/5.1.2`.
+
+- Rebuild of the 5.1.x line with the Windows Setup and the thin Update.
+- Files: Setup 312,969,690 B, Update 17,562,969 B, chromium zip 89,809 B,
+  firefox zip 89,535 B.
+
+## 5.1.1
+
+Date: 2026-12-18. Folder: `Releases/5.1.1`. Small follow-up build on 5.1.0.
+
+## 5.1.0
+
+Date: 2026-12-17. Folder: `Releases/5.1.0`.
+
+- First release built with the `Fusely-<version>-x64-Setup.exe` name and the
+  thin `Update.exe`, from `packaging/windows/fusely.iss`.
+
+## 4.0.0
+
+Date: 2026-12-17. Folder: `Releases/4.0.0`.
+
+- Video picker work. A screenshot of it is saved in that release folder.
+- The WebView2 offline installer for every later Setup comes from
+  `Dependencies/4.0.0/Windows/`.
+
+## 1.3.1
+
+Date: 2026-12-07 to 2026-12-16. Folder: `Releases/1.3.1`.
+
+- Progress window fixes, a tray fix, and a progress fix.
+- Portable zips only at first, then the first `Fusely-1.3.1-x64-Setup.exe`.
+
+## Next
+
+Order is a suggestion, not a promise.
+
+1. Install 5.2.0-beta on this PC and check the three open items above.
+2. Fix any bug the beta shows, then build `5.2.0` (drop the `-beta` suffix).
+3. Keep one source tree per version. Delete the old `5.1.2 - Copy` folder after
+   the new tree builds and is in use.
+4. Publish the release: upload the five files from `Releases/<version>/` and
+   quote the `SHA256.txt` values on the download page.
+
+## How to update this file
+
+For every release, add a section at the top under "Current state" with the date,
+the version, what is new, what is fixed, the file sizes, and what is still not
+verified. Move the old "Current state" lines down. Never delete an old section.

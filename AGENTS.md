@@ -1,0 +1,184 @@
+# Instructions for AI agents — Fusely
+
+Read this file first. It tells you where the files are and how releases are made.
+It is the same file in `Apps/Fusely/AGENTS.md` and in the current source folder.
+
+## 1. Storage structure
+
+All FUSORS projects live in `C:\Users\FUSORS\Documents\Codex\Apps\<Project>`.
+Each project folder has exactly three parts:
+
+```
+Apps/Fusely/
+├── Source Code/      source trees, one folder per version
+├── Releases/         finished builds, one folder per version
+└── Dependencies/     dependency files, one folder per version
+```
+
+Rules:
+
+- Use one folder per version inside each of the three parts. Use the exact
+  version string as the folder name, for example `5.2.0-beta`.
+- Do not change or delete an older version folder. It is a record.
+- Do not keep project files in a chat folder. Chat folders are for scratch work only.
+- A newer version gets a new folder. Do not overwrite an old one.
+- The current source tree is the newest folder in `Source Code`.
+- Never rename, move or copy a source folder while an AI session has it open as
+  its working folder. The session stops working. Make a new folder and copy the
+  files in, then open the new folder.
+
+## 2. Fusely in one paragraph
+
+Fusely is a download manager for Windows. The source is a Tauri 2 app: a Rust
+workspace in `crates/` and `app/src-tauri/`, a React + TypeScript user interface
+in `app/src/`, and a browser extension in `extension/`. The program file is
+`fusely.exe`. The native host that talks to the browser is
+`fusely-native-host.exe`. The code keeps the old internal name `prism` in some
+crate and folder names, so `prism-core` is Fusely's own core crate.
+
+## 3. Source folder layout
+
+```
+Source Code/<version>/
+├── AGENTS.md                  this file
+├── ROADMAP.md                 version history and next steps
+├── Cargo.toml                 Rust workspace, holds the version
+├── crates/                    Rust crates (prism-core, engine, and others)
+├── app/                       React UI and src-tauri wrapper
+│   ├── package.json           UI version; holds "version"
+│   ├── src/                   React code
+│   ├── src-tauri/             Tauri config, icons, sidecar binaries
+│   └── dist/                  built UI (build output, not a source file)
+├── extension/                 browser extension
+│   ├── package.json           extension version
+│   ├── build.mjs              writes the manifests and the two zips
+│   └── build/                 chromium/, firefox/, and the two zips
+├── packaging/windows/         the Windows setup files
+│   ├── fusely.iss             Inno Setup script for Setup and Update
+│   ├── build-update.ps1       builds the thin Update
+│   └── README-extension.txt   text file that ships in the setup
+├── scripts/                   helper scripts
+├── docs/                      notes, release notes, design system
+└── target/                    Rust build output (can be deleted, very large)
+```
+
+`target/` is 2.5 GB. Keep it when you copy a source folder, so the next build is
+fast. Delete it only if disk space is short; a clean Rust build takes about
+20 minutes.
+
+## 4. Dependencies folder layout
+
+`Dependencies/<version>/` holds the files a build needs that are not source:
+
+- `Windows/` — the WebView2 offline installer. Every Setup needs this file:
+  `Dependencies/4.0.0/Windows/MicrosoftEdgeWebView2RuntimeInstallerX64.exe`.
+  The release script always reads it from `4.0.0`. Keep that file there.
+- `app/`, `Cargo.toml`, `Cargo.lock`, `extension/` — saved package lists and
+  lock files for that version, so a build can be repeated exactly.
+- `Manifests/` — saved manifest copies.
+
+If a build needs a new dependency file, put a copy in the matching
+`Dependencies/<version>/` folder and say so in this file.
+
+## 5. Release folder layout
+
+`Releases/<version>/` holds only finished files, with these names:
+
+| File | What it is | Size (5.3.2) |
+|---|---|---|
+| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 312,943,680 B |
+| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 17,536,959 B |
+| `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
+| `Fusely-<version>-firefox.zip` | extension for Firefox | 89,985 B |
+| `SHA256.txt` | hashes of the four files above | small |
+
+`SHA256.txt` format: one line per file, upper-case hash, two spaces, file name.
+Order: chromium zip, firefox zip, Setup, Update. Check every hash after a build.
+
+Older releases also have screenshots or a "Unpublished - <date>" folder. Keep
+those as they are.
+
+## 6. Setup and Update format
+
+Both come from `packaging/windows/fusely.iss` with Inno Setup 6.
+
+- `AppId=Fusely.DownloadManager` — this value must never change, or Windows
+  treats the new build as a different program.
+- `AppName=Fusely`, publisher `FUSORS`, install folder `{autopf}\Fusely`
+  (that is `C:\Program Files\Fusely`).
+- Requires admin. Windows 10 build 17763 or newer. x64 only.
+- Compression `lzma2` with solid compression. Dark modern wizard.
+- Both files close a running `fusely.exe` before they install.
+- The Setup payload is: `fusely.exe`, `fusely-native-host.exe`, `fusely.ico`,
+  `LICENSE`, `THIRD_PARTY.md`, the WebView2 installer, `README-extension.txt`,
+  and the two extension folders under `extension\`.
+- The Update is the same script built with `ThinUpdate` defined. It skips the
+  WebView2 installer and the directory page, and it keeps user settings.
+
+## 7. How to build a release
+
+Tools on this PC:
+
+- Rust: `C:\Users\FUSORS\.cargo\bin`
+- Node: `C:\Users\FUSORS\AppData\Local\Temp\fusely-build\node`
+- Bun (Fastbuff): `%FREEBUFF_BUN%`. Use it for `bun add` when npm fails.
+- Inno Setup 6: `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`
+- Release script: `packaging/windows/build-release.ps1`. It finds the source
+  folder from its own path. Do not use the old copy in
+  `%LOCALAPPDATA%\Temp\fusely-build`: it has a fixed path to a folder that no
+  longer exists.
+- Node for the app build: `%LOCALAPPDATA%\Temp\fusely-build\node\node-v24.24.0-win-x64`.
+  Add it to `PATH`, because `tauri build` runs `npm run build`.
+
+Steps:
+
+1. Set the version in all four places, and keep them equal:
+   `Cargo.toml`, `app/package.json`, `extension/package.json`, and
+   `app/src-tauri/tauri.conf.json`.
+2. Build the extension: `cd extension && node build.mjs` (or `npm run build`).
+   The extension manifest version must be a plain number such as `5.2.0`.
+   Chrome rejects `5.2.0-beta`. `build.mjs` already removes the suffix.
+3. Build the app: `cd app && node node_modules/@tauri-apps/cli/tauri.js build --no-bundle`.
+   Run it in the background and poll for the exit file. It takes about 20 minutes
+   after a Rust code change.
+4. Run the release script:
+   `build-release.ps1 -Version <version>`. It stages the payload, builds the
+   Setup, builds the Update, renames the Update to the version string, copies
+   both zips, and writes `SHA256.txt`.
+5. Check the four files and the hashes. Open `extension/chromium/manifest.json`
+   inside the Setup payload folder to confirm the version.
+6. Delete the temporary payload folder `packaging/out/payload-<version>`.
+7. Update `ROADMAP.md` and this file.
+
+Notes:
+
+- The thin Update build uses a three-part numeric version, so pass `5.2.0` to it
+  and rename the result to `Fusely-5.2.0-beta-x64-Update.exe`. The release script
+  already does this.
+- The installer must be run by the user with admin rights. An AI cannot install
+  it without the user's approval.
+
+## 8. Rule for every new release
+
+A release is not finished until these are done:
+
+1. New `Releases/<version>/` folder with the five files and correct hashes.
+2. `ROADMAP.md` has the new version at the top, with its date, what changed,
+   and what is still unverified.
+3. This `AGENTS.md` is updated if paths, file names, tools or the setup format
+   changed. Refresh the size numbers in the release table.
+4. The same `AGENTS.md` and `ROADMAP.md` are in `Apps/Fusely/`, in the current
+   `Source Code/<version>/` folder, and in `Codex/AGENTS.md` where the shared
+   folder structure is written.
+5. The next source folder gets a copy of both files before work starts.
+
+Do this for every new release and every new source tree, whoever made it —
+this AI or any other.
+
+## 9. Honesty rules
+
+- Say what you checked and what you did not check. A build that compiles is not
+  a build that runs.
+- Do not say the app works if you only ran the browser demo with mock data.
+- Do not install the Setup, delete user files, or change data without asking.
+- Keep user settings and old version folders intact.

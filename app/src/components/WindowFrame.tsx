@@ -1,0 +1,123 @@
+import { type ReactNode, useEffect, useState } from "react";
+import { Icon } from "../design/icons";
+import { inTauri } from "../lib/api";
+import { demoHost } from "../lib/demoHost";
+import { t } from "../lib/i18n";
+import { win } from "../lib/win";
+
+const TRANSFER_WINDOW_SIZE: [number, number] = [552, 256];
+
+/** Preview sizes mirror `spec()` in src-tauri/src/windows.rs (used only in the browser preview). */
+export const WINDOW_SIZES: Record<string, [number, number]> = {
+  capture: TRANSFER_WINDOW_SIZE,
+  batch: [820, 600],
+  video: [680, 640],
+  complete: TRANSFER_WINDOW_SIZE,
+  details: TRANSFER_WINDOW_SIZE,
+  progress: TRANSFER_WINDOW_SIZE,
+  torrent: [680, 600],
+  model: [760, 680],
+  tools: [640, 600],
+  addurl: [600, 300],
+  mini: [360, 220],
+  dropzone: [112, 112],
+};
+
+interface Props {
+  kind: keyof typeof WINDOW_SIZES;
+  title?: ReactNode;
+  icon?: ReactNode;
+  /** Extra header controls (pin, mini…) before the caption buttons. */
+  actions?: ReactNode;
+  onClose?: () => void;
+  minimizable?: boolean;
+  maximizable?: boolean;
+  children: ReactNode;
+  className?: string;
+  bare?: boolean;
+}
+
+/**
+ * Frame for undecorated, transparent secondary windows: rounded glass shell, draggable
+ * title bar and its own caption buttons. Shows the native window after the first paint.
+ * Outside Tauri the window is staged at its real size on a wallpaper for previews.
+ */
+export function WindowFrame({ kind, title, icon, actions, onClose, minimizable, maximizable, children, className, bare }: Props) {
+  useEffect(() => {
+    // After the first paint; the timer covers webviews that pause animation frames while hidden.
+    let shown = false;
+    const show = () => {
+      if (!shown) {
+        shown = true;
+        void win.show();
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(show));
+    const timer = window.setTimeout(show, 120);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const close = onClose ?? (() => void win.close());
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal-scrim, .menu--floating")) close();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [close]);
+
+  const [maximized, setMaximized] = useState(false);
+  useEffect(() => {
+    if (!maximizable || !inTauri) return;
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    const update = () => void win.isMaximized().then((value) => { if (!disposed) setMaximized(value); });
+    update();
+    void win.onResized(update).then((off) => {
+      if (disposed) off?.();
+      else unlisten = off;
+    });
+    return () => { disposed = true; unlisten?.(); };
+  }, [maximizable]);
+
+  const frame = (
+    <div className={`wframe glass-strong ${className ?? ""}`}>
+      {!bare && (
+        <header className="wtitle" data-tauri-drag-region>
+          {icon}
+          <span className="wtitle__text" data-tauri-drag-region>
+            {title}
+          </span>
+          {actions}
+          <div className="caption">
+            {minimizable && (
+              <button type="button" className="caption__btn" aria-label={t("Minimize")} onClick={() => void win.minimize()}>
+                <Icon name="minimize" size={16} strokeWidth={1.25} />
+              </button>
+            )}
+            {maximizable && (
+              <button type="button" className="caption__btn" aria-label={maximized ? t("Restore") : t("Maximize")} onClick={() => void win.toggleMaximize()}>
+                <Icon name={maximized ? "restore" : "maximize"} size={14} strokeWidth={1.25} />
+              </button>
+            )}
+            <button type="button" className="caption__btn caption__btn--close" aria-label={t("Close")} onClick={close}>
+              <Icon name="close" size={16} strokeWidth={1.4} />
+            </button>
+          </div>
+        </header>
+      )}
+      {children}
+    </div>
+  );
+
+  // In the app and on the website's live demo, the window is the frame; elsewhere (dev preview) it sits on a pretend desktop.
+  if (inTauri || demoHost()) return frame;
+  const [w, h] = WINDOW_SIZES[kind];
+  return (
+    <div className="preview-desktop">
+      <div className="preview-window" style={{ width: w, height: h }}>
+        {frame}
+      </div>
+    </div>
+  );
+}

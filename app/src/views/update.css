@@ -1,0 +1,29 @@
+.about .fusely-updates,.fu-banner,.modal.fu-dialog {
+  color:#fafafa;background:#080808;border:1px solid #363636;
+  border-radius:14px;font-size:13px;line-height:1.5;text-align:left;
+}
+.about .fusely-updates {width:min(430px,100%);margin:8px auto;padding:16px 18px;display:grid;gap:7px;justify-items:center;text-align:center;}
+.fusely-updates .fu-actions {justify-content:center;}
+.about-pages {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 16px;}
+.about-pages .btn {gap:6px;max-width:100%;height:auto;white-space:normal;padding:7px 10px;}
+.about-pages .btn[aria-current=page] {background:#240a0f;border-color:#8a2434;color:#fff;}
+.fu-title,.fu-actions,.fu-banner {display:flex;align-items:center;gap:10px;}
+.fu-hourly {display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font-size:12px;color:#e2e2e5;}
+.fu-title {font-size:16px;font-weight:650;}
+.fu-title svg,.fu-banner svg {color:#ff2944;}
+.fusely-updates [role=status] {color:#c9c9cc;}
+.fu-actions {margin-top:6px;flex-wrap:wrap;}
+.fu-banner {margin:3px 12px 7px;padding:8px 12px;}
+.fu-banner b {flex:1;min-width:0;}
+.btn.fu-primary,.btn.fu-check {border-radius:8px;padding:8px 14px;color:white;cursor:pointer;font-weight:600;}
+.btn.fu-primary,.fusely-updates .btn.fu-check:only-child {background:#d70829;border:1px solid #f41b3c;}
+.btn.fu-check {background:#202023;border:1px solid #424245;}
+.btn.fu-primary:hover,.fusely-updates .btn.fu-check:only-child:hover {background:#ee1233;}
+.btn.fu-check:hover {background:#303034;}
+.btn.fu-primary:disabled,.btn.fu-check:disabled {opacity:.6;cursor:wait;}
+.modal-scrim:has(.fu-dialog) {z-index:10010;background:#000a;}
+.modal.fu-dialog {background:#060606!important;border-top:3px solid #ed1234;box-shadow:0 16px 80px #000b;}
+.fu-dialog .modal__header,.fu-dialog .dialog__footer {background:#0c0c0c;color:white;}
+.fu-dialog .modal__body {padding:20px;color:#dedee2;overflow-wrap:anywhere;}
+.fu-dialog progress {display:block;accent-color:#ed1234;width:100%;margin-top:12px;}
+.fu-dialog:has(progress) .modal__close {visibility:hidden;}
