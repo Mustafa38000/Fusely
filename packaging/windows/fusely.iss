@@ -37,8 +37,9 @@ WizardStyle=modern
 WizardBackColor=black
 WizardImageBackColor=black
 #endif
-WizardSmallImageFile=..\..\app\src-tauri\icons\64x64.png
-WizardImageFile=..\..\app\src-tauri\icons\128x128.png
+; .bmp, because Inno Setup before 6.5.2 cannot read a .png here.
+WizardSmallImageFile=wizard-small.bmp
+WizardImageFile=wizard-image.bmp
 WizardImageStretch=no
 WizardSizePercent=110
 #ifdef ThinUpdate

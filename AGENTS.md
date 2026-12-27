@@ -86,8 +86,8 @@ If a build needs a new dependency file, put a copy in the matching
 
 | File | What it is | Size (5.5.0) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 311,473,023 B |
-| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,066,296 B |
+| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 311,467,206 B |
+| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,060,524 B |
 | `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
 | `Fusely-<version>-firefox.zip` | extension for Firefox | 89,986 B |
 | `SHA256.txt` | hashes of the four files above | small |

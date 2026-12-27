@@ -43,10 +43,10 @@ Fixed:
 - The Thunder animation left a trail of the last frame on high-DPI screens
   (125 %, 150 %, 200 %). The canvas is now cleared in full every frame.
 
-Files: Setup 311,473,023 B, Update 16,066,296 B, chromium zip 90,270 B,
+Files: Setup 311,467,206 B, Update 16,060,524 B, chromium zip 90,270 B,
 firefox zip 89,986 B, plus `SHA256.txt`.
 
-Hashes: Setup `2C855AB7…9072F3`, Update `A5320B96…D8ADCD`, chromium
+Hashes: Setup `3DB4C64E…E89DAB`, Update `343DC1D9…BA6AB9`, chromium
 `D960DA66…53A290`, firefox `A4E500DB…9D91B8`.
 
 Built with:
@@ -58,6 +58,11 @@ Built with:
   needed admin rights, which were not given). `fusely.iss` now has version
   checks, so 6.0.5 and 6.3+ both build it; with 6.0.5 the wizard is light
   `modern`, not dark, and the helper file always replaces.
+- The wizard images are `packaging/windows/wizard-image.bmp` (164x314) and
+  `wizard-small.bmp` (55x55), made from `app/src-tauri/icons/icon.png` on
+  black. The PNGs cannot be used there: Inno Setup reads PNG wizard images
+  only from 6.5.2, and 6.0.5 took the file without a compile error and then
+  failed at start with "bitmap image not found".
 
 Open items:
 
