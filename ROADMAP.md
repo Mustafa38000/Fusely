@@ -43,10 +43,10 @@ Fixed:
 - The Thunder animation left a trail of the last frame on high-DPI screens
   (125 %, 150 %, 200 %). The canvas is now cleared in full every frame.
 
-Files: Setup 311,467,206 B, Update 16,060,524 B, chromium zip 90,270 B,
+Files: Setup 311,531,923 B, Update 16,125,204 B, chromium zip 90,270 B,
 firefox zip 89,986 B, plus `SHA256.txt`.
 
-Hashes: Setup `3DB4C64E…E89DAB`, Update `343DC1D9…BA6AB9`, chromium
+Hashes: Setup `EAFC9C1A…19CED8`, Update `7B807C8F…80050B`, chromium
 `D960DA66…53A290`, firefox `A4E500DB…9D91B8`.
 
 Built with:
@@ -58,6 +58,10 @@ Built with:
   needed admin rights, which were not given). `fusely.iss` now has version
   checks, so 6.0.5 and 6.3+ both build it; with 6.0.5 the wizard is light
   `modern`, not dark, and the helper file always replaces.
+- The GNU build loads WebView2 from `WebView2Loader.dll`, so the DLL now goes
+  into the app folder, in the Setup and in the Update. Without it the app
+  stopped with "WebView2Loader.dll was not found". The scripts add it only
+  when the build makes one; an MSVC build has the loader inside `fusely.exe`.
 - The wizard images are `packaging/windows/wizard-image.bmp` (164x314) and
   `wizard-small.bmp` (55x55), made from `app/src-tauri/icons/icon.png` on
   black. The PNGs cannot be used there: Inno Setup reads PNG wizard images

@@ -86,8 +86,8 @@ If a build needs a new dependency file, put a copy in the matching
 
 | File | What it is | Size (5.5.0) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 311,467,206 B |
-| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,060,524 B |
+| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 311,531,923 B |
+| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,125,204 B |
 | `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
 | `Fusely-<version>-firefox.zip` | extension for Firefox | 89,986 B |
 | `SHA256.txt` | hashes of the four files above | small |
@@ -122,6 +122,9 @@ Tools on this PC (as of 2026-12-27; this PC had no Rust, Node or Inno Setup):
 - Rust 1.101.0, GNU host: `C:\Users\FUSORS\.cargo\bin`. Installed per user
   with `rustup-init -y --default-host x86_64-pc-windows-gnu --profile minimal`.
   There is no Visual Studio and no MSVC toolchain on this PC.
+- The GNU build makes `WebView2Loader.dll` beside `fusely.exe`, and the app
+  needs that DLL in its folder. `build-release.ps1` adds it to the Setup and
+  the Update by itself when it finds it. An MSVC build has no such DLL.
 - Linker for the GNU target: WinLibs GCC 16.2.0 (UCRT) in
   `%TEMP%\mingw\mingw64\bin`. Add it to `PATH` before `cargo build`.
 - Node: `%LOCALAPPDATA%\Programs\@codebufffreebuff-desktop\resources\node`

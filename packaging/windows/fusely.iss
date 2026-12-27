@@ -87,6 +87,10 @@ ErrorCloseApplications=Windows could not close every application. Save your work
 Source: "{#PayloadDir}\MicrosoftEdgeWebView2RuntimeInstallerX64.exe"; DestDir: "{tmp}"; Flags: dontcopy nocompression
 #endif
 Source: "{#PayloadDir}\fusely.exe"; DestDir: "{app}"; Flags: ignoreversion
+; The GNU build loads WebView2 from this DLL. The MSVC build has it inside fusely.exe.
+#ifdef HasWebView2Loader
+Source: "{#PayloadDir}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion
+#endif
 Source: "{#PayloadDir}\fusely-native-host.exe"; DestDir: "{app}"; Flags: ignoreversion restartreplace; Check: HostNeedsUpdate
 Source: "{#PayloadDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion

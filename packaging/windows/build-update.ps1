@@ -3,8 +3,9 @@ param(
     [Parameter(Mandatory)] [string]$App,
     [Parameter(Mandatory)] [string]$Version,
     [Parameter(Mandatory)] [string]$InnoCompiler,
-    [Parameter(Mandatory)] [string]$OutputDirectory,
-    [string]$InnoExtract
+    [Parameter(Mandatory)]     [string]$OutputDirectory,
+    [string]$InnoExtract,
+    [switch]$HasWebView2Loader
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,12 +45,17 @@ try {
         try { $icon.Save($stream) } finally { $stream.Dispose(); $icon.Dispose() }
     }
 
+    if ($HasWebView2Loader -and !(Test-Path -LiteralPath (Join-Path $payload 'WebView2Loader.dll') -PathType Leaf)) {
+        throw 'The Fusely release payload is missing WebView2Loader.dll.'
+    }
     foreach ($file in 'fusely.exe','fusely-native-host.exe','fusely.ico','LICENSE','THIRD_PARTY.md','extension/chromium/manifest.json','extension/firefox/manifest.json') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $file) -PathType Leaf)) {
             throw "The Fusely release payload is missing $file."
         }
     }
-    & $compiler '/Q' '/DThinUpdate' "/DPayloadDir=$payload" "/DAppVersion=$Version" "/O$output" "/FFusely-$Version-x64-Update" $recipe
+    $defines = @('/Q', '/DThinUpdate')
+    if ($HasWebView2Loader) { $defines += '/DHasWebView2Loader' }
+    & $compiler @defines "/DPayloadDir=$payload" "/DAppVersion=$Version" "/O$output" "/FFusely-$Version-x64-Update" $recipe
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup exited with code $LASTEXITCODE." }
     $built = Get-Item -LiteralPath (Join-Path $output $filename)
     if ($built.VersionInfo.FileDescription.Trim() -ne 'Fusely Update Setup') {
