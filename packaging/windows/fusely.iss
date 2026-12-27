@@ -1,3 +1,7 @@
+; Fusely Setup. One installer for a first install and for an update:
+; over an older Fusely it keeps the settings, the downloads and the history.
+; It is also the file the app downloads for its silent update.
+
 #ifndef PayloadDir
   #error PayloadDir must point to the Windows release staging folder.
 #endif
@@ -9,11 +13,16 @@
 AppId=Fusely.DownloadManager
 AppName=Fusely
 AppVersion={#AppVersion}
+AppVerName=Fusely {#AppVersion}
 AppPublisher=FUSORS
 AppPublisherURL=https://fusors.top
+AppSupportURL=https://fusors.top
 DefaultDirName={autopf}\Fusely
 DefaultGroupName=Fusely
 DisableProgramGroupPage=yes
+DisableDirPage=auto
+DisableWelcomePage=no
+DisableReadyPage=no
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -27,13 +36,8 @@ WizardBackColor=black
 WizardImageBackColor=black
 WizardSmallImageFile=wizard-small.bmp
 WizardImageFile=wizard-image.bmp
-WizardImageStretch=no
-WizardSizePercent=110
-#ifdef ThinUpdate
-DisableDirPage=auto
-DisableWelcomePage=yes
-DisableReadyPage=no
-#endif
+WizardImageStretch=yes
+WizardSizePercent=100
 Compression=lzma2
 SolidCompression=yes
 ChangesAssociations=yes
@@ -43,36 +47,23 @@ CloseApplications=yes
 CloseApplicationsFilter=fusely.exe
 RestartApplications=no
 VersionInfoCompany=FUSORS
-#ifdef ThinUpdate
-VersionInfoDescription=Fusely Update Setup
-#else
 VersionInfoDescription=Fusely Setup
-#endif
 VersionInfoProductName=Fusely
 VersionInfoVersion={#AppVersion}
 
 [Messages]
-#ifdef ThinUpdate
-SetupWindowTitle=Fusely Update  {#AppVersion}
-ReadyLabel1=Fusely {#AppVersion} is ready to install.
-ReadyLabel2a=Choose Update to continue. Your settings and download history will be kept.
-ReadyLabel2b=Choose Update to continue. Your settings and download history will be kept.
-ButtonInstall=&Update
-FinishedHeadingLabel=Fusely has been updated
-#else
-SetupWindowTitle=Fusely Setup  {#AppVersion}
+SetupWindowTitle=Fusely {#AppVersion} Setup
+WelcomeLabel1=Welcome to Fusely
+WelcomeLabel2=This installs Fusely {#AppVersion} on this PC. Your downloads, settings and history stay as they are. Choose Next to continue.
+ReadyLabel1=Setup is ready to install Fusely {#AppVersion}.
+ReadyLabel2a=Choose Install to continue. Your downloads, settings and history will be kept.
+ReadyLabel2b=Choose Install to continue. Your downloads, settings and history will be kept.
+ButtonInstall=&Install
 FinishedHeadingLabel=Fusely is ready
-#endif
-ErrorTitle=Fusely | Setup error
-ApplicationsFound=These applications are using Fusely files. Save any open work, then choose whether to close them automatically.
-ApplicationsFound2=These applications are using Fusely files. Save any open work, then choose whether to close them automatically.
-CloseApplications=&Close the listed applications and continue
-DontCloseApplications=&Leave the applications open
-ErrorCloseApplications=Windows could not close every application. Save your work and retry, or cancel to keep the current version.
+FinishedLabel=Fusely {#AppVersion} is installed. Choose Finish to close Setup. Start Fusely from the Start menu at any time.
+FinishedLabelNoIcons=Fusely {#AppVersion} is installed. Choose Finish to close Setup. Start Fusely from the Start menu at any time.
+
 [Files]
-#ifndef ThinUpdate
-Source: "{#PayloadDir}\MicrosoftEdgeWebView2RuntimeInstallerX64.exe"; DestDir: "{tmp}"; Flags: dontcopy nocompression
-#endif
 Source: "{#PayloadDir}\fusely.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; The GNU build loads WebView2 from this DLL; the MSVC build has it inside fusely.exe, so
 ; the file is skipped when the payload has none.
@@ -120,13 +111,18 @@ Filename: "{app}\fusely-native-host.exe"; Parameters: "unregister"; RunOnceId: "
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   WebView2Key = 'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
-  WebView2Installer = 'MicrosoftEdgeWebView2RuntimeInstallerX64.exe';
+  // The small Microsoft downloader. It fetches and installs the right WebView2 build,
+  // so the Setup no longer carries the 300 MB offline installer.
+  WebView2Url = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+  WebView2BaseName = 'MicrosoftEdgeWebView2Setup.exe';
+  WebView2WaitMs = 900000;
 
 var
   RaisedWizard: Boolean;
   WasInstalled: Boolean;
-  Accent: TPanel;
   Brand: TNewStaticText;
+  DownloadPage: TDownloadWizardPage;
+  InstallPage: TOutputMarqueeProgressWizardPage;
 
 function RaiseSetupWindow(Wnd: HWND): Boolean;
   external 'SetForegroundWindow@user32.dll stdcall';
@@ -152,33 +148,41 @@ begin
   Result := not WasInstalled;
 end;
 
-
 { DESIGN.md: black window, one red accent line, Inter or the Segoe UI fallback. }
+// {app} cannot be expanded before the directory page, so the chosen folder is used.
+function FuselyAlreadyInstalled: Boolean;
+var
+  Dir: String;
+begin
+  Dir := WizardDirValue;
+  Result := (Dir <> '') and FileExists(AddBackslash(Dir) + 'fusely.exe');
+end;
+
 procedure InitializeWizard;
 begin
-  WizardForm.Font.Name := 'Segoe UI';
-  WizardForm.Font.Size := 10;
-  Accent := TPanel.Create(WizardForm);
-  Accent.Parent := WizardForm;
-  Accent.SetBounds(0, WizardForm.Bevel.Top, WizardForm.ClientWidth, ScaleY(3));
-  Accent.BevelOuter := bvNone;
-  Accent.Color := $003119DC; // --accent-solid #dc1931
-  Accent.BringToFront;
   Brand := TNewStaticText.Create(WizardForm);
   Brand.Parent := WizardForm;
-  Brand.Font.Name := 'Segoe UI';
-  Brand.Font.Size := 11;
   Brand.Font.Style := [fsBold];
   Brand.Font.Color := $006352FF; // --accent #ff5263
   Brand.Caption := 'FUSELY   /   {#AppVersion}';
   Brand.Left := ScaleX(16);
   Brand.Top := WizardForm.NextButton.Top + (WizardForm.NextButton.Height - Brand.Height) div 2;
+  Brand.BringToFront;
   WizardForm.PageNameLabel.Font.Color := $00F4EEEC;      // --text-primary #eceef4
   WizardForm.FinishedHeadingLabel.Font.Color := $00F4EEEC;
   WizardForm.WelcomeLabel1.Font.Color := $00F4EEEC;
   WizardForm.WelcomeLabel2.Font.Color := $00B5A7A3;      // --text-secondary #a3a7b5
   WizardForm.FinishedLabel.Font.Color := $00B5A7A3;
   WizardForm.PageDescriptionLabel.Font.Color := $00B5A7A3;
+  if not WizardSilent then
+  begin
+    DownloadPage := CreateDownloadPage('Microsoft Edge WebView2 Runtime',
+      'Fusely shows its window with the Microsoft Edge WebView2 Runtime, and this PC does not have it yet. Setup downloads the runtime from Microsoft now.',
+      nil);
+    DownloadPage.ShowBaseNameInsteadOfUrl := True;
+    InstallPage := CreateOutputMarqueeProgressPage('Installing the Microsoft Edge WebView2 Runtime',
+      'Microsoft is installing the runtime on this PC. This can take a minute. Setup continues by itself when it is done.');
+  end;
 end;
 
 function CanAskFusely: Boolean;
@@ -201,9 +205,16 @@ begin
     SetupWindowPos(WizardForm.Handle, -2, 0, 0, 0, 0, $0003);
     RaiseSetupWindow(WizardForm.Handle);
   end;
-  if (Page = wpReady) and CanAskFusely then begin
-    WizardForm.NextButton.Caption := '&Close and update';
-    WizardForm.ReadyLabel.Caption := 'Fusely is running. Choose Close and update to save download progress and close Fusely automatically.';
+  if Page = wpReady then begin
+    WasInstalled := FuselyAlreadyInstalled;
+    if WasInstalled then
+      WizardForm.NextButton.Caption := '&Update'
+    else
+      WizardForm.NextButton.Caption := '&Install';
+    if CanAskFusely then begin
+      WizardForm.NextButton.Caption := '&Close and update';
+      WizardForm.ReadyLabel.Caption := 'Fusely is running. Choose Close and update to save the download progress and close Fusely for you.';
+    end;
   end;
 end;
 
@@ -258,42 +269,117 @@ begin
   Result := MachineWebView2Present(HKLM32) or MachineWebView2Present(HKLM64);
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  ResultCode: Integer;
+function WebView2DownloaderPath: String;
 begin
-  WasInstalled := FileExists(ExpandConstant('{app}\fusely.exe'));
+  Result := ExpandConstant('{tmp}\') + WebView2BaseName;
+end;
+
+{ Downloads the Microsoft downloader. Shows its own progress page, or none when silent. }
+function GetWebView2Downloader: Boolean;
+var
+  Error: String;
+begin
+  Result := False;
+  if WizardSilent then
+  begin
+    try
+      DownloadTemporaryFile(WebView2Url, WebView2BaseName, '', nil);
+      Result := True;
+    except
+      Log('WebView2 download failed: ' + GetExceptionMessage);
+    end;
+    Exit;
+  end;
+  DownloadPage.Clear;
+  DownloadPage.Add(WebView2Url, WebView2BaseName, '');
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+      Result := True;
+    except
+      Error := Format('%s: %s', [DownloadPage.LastBaseNameOrUrl, GetExceptionMessage]);
+      Log('WebView2 download failed: ' + Error);
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+end;
+
+{ Runs the Microsoft downloader, which installs the runtime, and waits for it.
+  Returns True when it ran to the end. }
+function RunWebView2Installer: Boolean;
+var
+  Script, CodeFile, Text, Installer: String;
+  Code, Ticks: Integer;
+begin
+  Result := False;
+  Installer := WebView2DownloaderPath;
+  Script := ExpandConstant('{tmp}\fusely-webview2.cmd');
+  CodeFile := ExpandConstant('{tmp}\fusely-webview2.code');
+  DeleteFile(CodeFile);
+  Text := '@echo off' + #13#10 +
+    'start "" /wait "' + Installer + '" /silent /install' + #13#10 +
+    '>"' + CodeFile + '" echo %ERRORLEVEL%';
+  if not SaveStringToFile(Script, Text, False) then Exit;
+
+  if not Exec(ExpandConstant('{cmd}'), '/C "' + Script + '"', '', SW_HIDE, ewNoWait, Code) then
+    Exit;
+
+  Result := False;
+  Ticks := 0;
+  while (Ticks < WebView2WaitMs div 250) do
+  begin
+    if FileExists(CodeFile) or HasWebView2() then
+    begin
+      Result := True;
+      Break;
+    end;
+    Sleep(250);
+    Ticks := Ticks + 1;
+    if InstallPage <> nil then
+    begin
+      InstallPage.Animate;
+      WizardForm.Refresh;
+    end;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
   Result := '';
+  WasInstalled := FuselyAlreadyInstalled;
   if HasWebView2() then
     Exit;
 
-  Result := 'Fusely could not install the included Microsoft Edge WebView2 Runtime.';
-  try
-#ifdef ThinUpdate
-    Result := 'Install WebView2 or use the full Fusely setup to continue.';
+  if not GetWebView2Downloader then
+  begin
+    Result := 'Microsoft Edge WebView2 Runtime is not on this PC, and Setup could not download it.' + #13#10#13#10 +
+      'Check the internet connection, then run Fusely Setup again. You can also install the runtime ' +
+      'from https://developer.microsoft.com/microsoft-edge/webview2/ and run Setup after that.';
     Exit;
-#else
-    ExtractTemporaryFile(WebView2Installer);
-    if Exec(ExpandConstant('{tmp}\') + WebView2Installer, '/silent /install', '', SW_HIDE,
-      ewWaitUntilTerminated, ResultCode) then
-    begin
-      Log(Format('Bundled WebView2 installer exited with code %d.', [ResultCode]));
-      if HasWebView2() then
-        Result := ''
-      else if (ResultCode = 1641) or (ResultCode = 3010) then
-      begin
-        NeedsRestart := True;
-        Result := 'Restart Windows to finish installing WebView2, then run Fusely Setup again.';
-      end
-      else
-        Result := Result + Format(' WebView2 exit code %d.', [ResultCode]);
-    end
-    else
-      Log(Format('Could not start bundled WebView2 installer: %d.', [ResultCode]));
-#endif
-  except
-    Log(GetExceptionMessage());
   end;
+
+  if InstallPage <> nil then
+  begin
+    InstallPage.Show;
+    try
+      InstallPage.SetText('Installing the Microsoft Edge WebView2 Runtime', 'Microsoft is installing the runtime on this PC. This can take a minute.');
+      InstallPage.Animate;
+      WizardForm.Refresh;
+      RunWebView2Installer;
+    finally
+      InstallPage.Hide;
+    end;
+  end
+  else
+    RunWebView2Installer;
+
+  if HasWebView2() then
+    Exit;
+
+  Result := 'Microsoft Edge WebView2 Runtime is not on this PC, and Setup could not install it.' + #13#10#13#10 +
+    'Install the runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and run Fusely Setup again.';
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
@@ -304,5 +390,3 @@ begin
     and (CompareText(Command, '"' + ExpandConstant('{app}\fusely.exe') + '" --background') = 0) then
     RegDeleteValue(HKCU, RunKey, 'Fusely');
 end;
-
-

@@ -113,12 +113,17 @@ The installer is part of the product, so it follows the same look.
 
 - Dark mode: black window, `WizardStyle=modern dark` with the title bar
   included, `WizardBackColor` and `WizardImageBackColor` black.
-- Text: `--text-primary` on black; the setup uses Inter when it is installed on
-  the PC, and Segoe UI Variable Text otherwise (the design's own fallback).
+- Text: `--text-primary` on black, in the wizard's own Segoe UI, which keeps
+  the text the right size at 100 %, 125 % and 150 %. The setup sets no font size
+  of its own.
 - Accent: the Fusely red `#dc1931` (`--accent-solid`) for the parts the wizard
   controls; the rest is black and white, as in the app.
 - Images: the Fusely app icon on black — `wizard-image.bmp` (164 × 314) beside
   the welcome and finish pages, `wizard-small.bmp` (55 × 55) in the header.
-- Words: short, no jargon. "Fusely is ready", "Choose Update to continue. Your
-  settings and download history will be kept."
+- Words: short, no jargon. "Ready to Install", "Choose Install to continue.
+  Your downloads, settings and history will be kept.", "Fusely is ready". The
+  button says Install on a new PC and Update over an existing Fusely.
+- One setup for install and update. When Microsoft Edge WebView2 is missing,
+  the wizard says so, downloads it on a page with a progress bar, and shows a
+  second page while it installs.
 - Buttons keep the size and weight of the app: one primary action per page.

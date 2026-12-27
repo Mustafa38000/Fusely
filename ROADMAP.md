@@ -6,10 +6,13 @@ comes next. Add a new section for every release. Keep the newest at the top.
 ## Current state
 
 - Current source: `Source Code/5.3.2` (version inside: `5.5.0`)
-- Current release: `Releases/5.5.0` (built 2026-12-27)
-- Status: 5.5.0. The Setup and the Update are built and hashed. They are not
-  installed on this PC yet, so none of the 5.5.0 changes are verified in the
-  installed program.
+- Current release: `Releases/5.5.0` (rebuilt 2026-12-27, second build)
+- Status: 5.5.0. One Setup is built and hashed (16.9 MB, no separate Update).
+  The 5.5.0 Setup is not installed on this PC yet, so the tooltip, the compact
+  settings rows and the extensions button are not verified in the installed
+  program. The wizard itself was looked at on this PC in a preview build with
+  the same script: welcome, directory, ready and finished pages. The WebView2
+  download path could not be run here, because this PC already has the runtime.
 
 ## 5.5.0 — automatic updates, compact menu, settings layout
 
@@ -58,16 +61,42 @@ Fixed:
   code path for Inno Setup 6.7.4: always the dark wizard, always the native
   host hash check, and `WebView2Loader.dll` listed once with
   `skipifsourcedoesntexist`.
+
+Installer rework (2026-12-27, same version, rebuilt):
+
+- One installer only. `Fusely-<version>-x64-Setup.exe` installs Fusely on a new
+  PC and updates an older Fusely in place, keeping settings, downloads and
+  history. The app's silent update downloads this same file. The thin
+  `Update.exe` and `build-update.ps1` are gone.
+- The Setup is 312 MB smaller: the 300 MB WebView2 offline installer is no
+  longer inside it. When this PC has no Microsoft Edge WebView2 Runtime, Setup
+  shows that the runtime is missing, downloads the small Microsoft downloader
+  on a page with a real progress bar and percentage, then installs it on a
+  second page with a moving progress bar. With internet missing, it stops and
+  names the Microsoft page for a manual install. An update skips all of this,
+  because the runtime is already there.
+- The wizard no longer sets the font by hand, which broke text scaling at
+  125 % and 150 %. The wizard image is stretched to the image area, so the black
+  gaps around it are gone (`WizardSizePercent=100`, `WizardImageStretch=yes`).
+- The Ready page button now says Install on a new PC and Update over an
+  existing Fusely, and the page explains that settings and downloads are kept.
+  The welcome, ready and finished texts were rewritten; the duplicated
+  "Fusely Update  {#AppVersion}" title and the file-list messages that dropped
+  the application names are gone.
 - Double-clicking a running download opened a second window for it. When its
   progress window is open, Fusely now brings that window to the front.
 - The Thunder animation left a trail of the last frame on high-DPI screens
   (125 %, 150 %, 200 %). The canvas is now cleared in full every frame.
 
-Files: Setup 312,302,701 B, Update 16,895,937 B, chromium zip 90,270 B,
-firefox zip 89,986 B, plus `SHA256.txt`.
+Files: Setup 16,897,037 B, chromium zip 90,270 B, firefox zip 89,986 B, plus
+`SHA256.txt`. There is no Update EXE.
 
-Hashes: Setup `16ECB4C0…3E780C`, Update `4570882E…0FB76F`, chromium
-`D960DA66…53A290`, firefox `A4E500DB…9D91B8`.
+Hashes: Setup `6680186E…985CD`, chromium `D960DA66…53A290`, firefox
+`A4E500DB…9D91B8`.
+
+The Setup went from 312 MB to 16.9 MB. The 300 MB webview offline installer
+is gone; Setup now downloads the 2 MB Microsoft downloader when the runtime is
+missing.
 
 Built with:
 

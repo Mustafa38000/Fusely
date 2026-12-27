@@ -57,8 +57,7 @@ Source Code/<version>/
 │   ├── build.mjs              writes the manifests and the two zips
 │   └── build/                 chromium/, firefox/, and the two zips
 ├── packaging/windows/         the Windows setup files
-│   ├── fusely.iss             Inno Setup script for Setup and Update
-│   ├── build-update.ps1       builds the thin Update
+│   ├── fusely.iss             Inno Setup script: the one Setup, also used as the update
 │   └── README-extension.txt   text file that ships in the setup
 ├── scripts/                   helper scripts
 ├── docs/                      notes, release notes, design system
@@ -73,9 +72,10 @@ fast. Delete it only if disk space is short; a clean Rust build takes about
 
 `Dependencies/<version>/` holds the files a build needs that are not source:
 
-- `Windows/` — the WebView2 offline installer. Every Setup needs this file:
-  `Dependencies/4.0.0/Windows/MicrosoftEdgeWebView2RuntimeInstallerX64.exe`.
-  The release script always reads it from `4.0.0`. Keep that file there.
+- `Windows/` — the old WebView2 offline installer
+  (`Dependencies/4.0.0/Windows/MicrosoftEdgeWebView2RuntimeInstallerX64.exe`).
+  The Setup no longer uses it: it downloads the small Microsoft WebView2
+  downloader at install time. Keep the file as a record of older releases.
 - `app/`, `Cargo.toml`, `Cargo.lock`, `extension/` — saved package lists and
   lock files for that version, so a build can be repeated exactly.
 - `Manifests/` — saved manifest copies.
@@ -89,21 +89,22 @@ If a build needs a new dependency file, put a copy in the matching
 
 | File | What it is | Size (5.5.0) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 312,302,701 B |
-| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,895,937 B |
+| `Fusely-<version>-x64-Setup.exe` | the installer and the updater, needs admin | 16,897,037 B |
 | `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
 | `Fusely-<version>-firefox.zip` | extension for Firefox | 89,986 B |
-| `SHA256.txt` | hashes of the four files above | small |
+| `SHA256.txt` | hashes of the three files above | small |
 
 `SHA256.txt` format: one line per file, upper-case hash, two spaces, file name.
-Order: chromium zip, firefox zip, Setup, Update. Check every hash after a build.
+Order: chromium zip, firefox zip, Setup. Check every hash after a build.
 
 Older releases also have screenshots or a "Unpublished - <date>" folder. Keep
 those as they are.
 
-## 6. Setup and Update format
+## 6. Setup format
 
-Both come from `packaging/windows/fusely.iss` with Inno Setup 6.
+There is one installer, `packaging/windows/fusely.iss`, with Inno Setup 6. It
+installs Fusely on a new PC, updates an older Fusely in place, and is also the
+file the app downloads for its silent update. There is no separate Update EXE.
 
 - `AppId=Fusely.DownloadManager` — this value must never change, or Windows
   treats the new build as a different program.
@@ -111,12 +112,19 @@ Both come from `packaging/windows/fusely.iss` with Inno Setup 6.
   (that is `C:\Program Files\Fusely`).
 - Requires admin. Windows 10 build 17763 or newer. x64 only.
 - Compression `lzma2` with solid compression. Dark modern wizard.
-- Both files close a running `fusely.exe` before they install.
-- The Setup payload is: `fusely.exe`, `fusely-native-host.exe`, `fusely.ico`,
-  `LICENSE`, `THIRD_PARTY.md`, the WebView2 installer, `README-extension.txt`,
-  and the two extension folders under `extension\`.
-- The Update is the same script built with `ThinUpdate` defined. It skips the
-  WebView2 installer and the directory page, and it keeps user settings.
+- It closes a running `fusely.exe` before it installs.
+- The payload is: `fusely.exe`, `fusely-native-host.exe`, `fusely.ico`,
+  `LICENSE`, `THIRD_PARTY.md`, `README-extension.txt`, and the two extension
+  folders under `extension\`.
+- The payload has no WebView2 installer. When the PC has no Microsoft Edge
+  WebView2 Runtime, Setup downloads the small Microsoft downloader (about
+  2 MB, `https://go.microsoft.com/fwlink/p/?LinkId=2124703`) on a progress
+  page, runs it silently, and shows a second progress page while it installs.
+  Without internet the Setup stops and names the Microsoft page for a manual
+  install. All of this is skipped when the runtime is present, so an update
+  never downloads it.
+- The directory page is skipped when Fusely is already installed; settings,
+  downloads and history are kept.
 
 ## 7. How to build a release
 
@@ -164,18 +172,17 @@ Steps:
    after a Rust code change.
 4. Run the release script:
    `build-release.ps1 -Version <version>`. It stages the payload, builds the
-   Setup, builds the Update, renames the Update to the version string, copies
-   both zips, and writes `SHA256.txt`.
-5. Check the four files and the hashes. Open `extension/chromium/manifest.json`
+   Setup, copies both zips, and writes `SHA256.txt`.
+5. Check the three files and the hashes. Open `extension/chromium/manifest.json`
    inside the Setup payload folder to confirm the version.
 6. Delete the temporary payload folder `packaging/out/payload-<version>`.
 7. Update `ROADMAP.md` and this file.
 
 Notes:
 
-- The thin Update build uses a three-part numeric version, so pass `5.2.0` to it
-  and rename the result to `Fusely-5.2.0-beta-x64-Update.exe`. The release script
-  already does this.
+- The Setup file name uses the exact version string, and the version inside it
+  is the numeric part (`5.2.0-beta` becomes `5.2.0`). The release script does
+  this.
 - The installer must be run by the user with admin rights. An AI cannot install
   it without the user's approval.
 
