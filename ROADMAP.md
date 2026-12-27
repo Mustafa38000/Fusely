@@ -36,17 +36,27 @@ Changed:
 - The right-click menu of the download list is more compact (24 px rows,
   smaller text, tighter separators), so the last items fit without scrolling.
 
+Design:
+
+- New `DESIGN.md` (in `Apps/Fusely/` and in the source tree) is the short
+  design spec: colour, type, space, materials, motion, components, and the
+  rules the Windows setup follows.
+- The setup follows it: dark wizard with the title bar, black background, the
+  Fusely red accent line and brand, white headings, and secondary body text.
+
 Fixed:
 
+- Tooltips in dark mode were black text on the black tooltip surface. They now
+  use `--text-primary`.
 - Double-clicking a running download opened a second window for it. When its
   progress window is open, Fusely now brings that window to the front.
 - The Thunder animation left a trail of the last frame on high-DPI screens
   (125 %, 150 %, 200 %). The canvas is now cleared in full every frame.
 
-Files: Setup 311,531,923 B, Update 16,125,204 B, chromium zip 90,270 B,
+Files: Setup 312,302,701 B, Update 16,895,937 B, chromium zip 90,270 B,
 firefox zip 89,986 B, plus `SHA256.txt`.
 
-Hashes: Setup `EAFC9C1A…19CED8`, Update `7B807C8F…80050B`, chromium
+Hashes: Setup `16ECB4C0…3E780C`, Update `4570882E…0FB76F`, chromium
 `D960DA66…53A290`, firefox `A4E500DB…9D91B8`.
 
 Built with:
@@ -54,10 +64,10 @@ Built with:
 - Rust 1.101.0, `x86_64-pc-windows-gnu` target with WinLibs GCC 16.2.0, from a
   copy of the source at `C:\fbuild` (the folder name `Source Code` has a space,
   and `windres` cannot use a path with a space).
-- Inno Setup 6.0.5, unpacked from its installer with `innoextract` (6.7.4
-  needed admin rights, which were not given). `fusely.iss` now has version
-  checks, so 6.0.5 and 6.3+ both build it; with 6.0.5 the wizard is light
-  `modern`, not dark, and the helper file always replaces.
+- Inno Setup 6.7.4, installed per machine (`Program Files (x86)`). The setup
+  uses the dark wizard style, so it needs 6.6 or newer. `fusely.iss` keeps
+  version checks so an older compiler still builds it, but then the wizard is
+  light.
 - The GNU build loads WebView2 from `WebView2Loader.dll`, so the DLL now goes
   into the app folder, in the Setup and in the Update. Without it the app
   stopped with "WebView2Loader.dll was not found". The scripts add it only

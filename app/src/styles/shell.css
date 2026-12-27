@@ -318,6 +318,8 @@ html[data-window="main"][data-maximized] { --win-radius: 0px; }
   --control-border: #353535;
   --radius-control: 8px;
 }
+/* The solid tooltip is black, so its text must be light: the inverse text colour is near black. */
+[data-theme="dark"] .tooltip { color: var(--text-primary); }
 [data-theme="dark"] :is(.menu--floating, .dialog, .modal, .toast, .popover) {
   box-shadow: inset 0 0 0 1px #333, 0 12px 38px rgb(0 0 0 / .55);
 }

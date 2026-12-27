@@ -175,26 +175,32 @@ begin
 end;
 
 
+{ DESIGN.md: black window, one red accent line, Inter or the Segoe UI fallback. }
 procedure InitializeWizard;
 begin
+  WizardForm.Font.Name := 'Segoe UI';
+  WizardForm.Font.Size := 10;
   Accent := TPanel.Create(WizardForm);
   Accent.Parent := WizardForm;
   Accent.SetBounds(0, WizardForm.Bevel.Top, WizardForm.ClientWidth, ScaleY(3));
   Accent.BevelOuter := bvNone;
-  Accent.Color := $002914E3;
+  Accent.Color := $003119DC; // --accent-solid #dc1931
   Accent.BringToFront;
   Brand := TNewStaticText.Create(WizardForm);
   Brand.Parent := WizardForm;
   Brand.Font.Name := 'Segoe UI';
   Brand.Font.Size := 11;
   Brand.Font.Style := [fsBold];
-  Brand.Font.Color := $00412BFF;
+  Brand.Font.Color := $006352FF; // --accent #ff5263
   Brand.Caption := 'FUSELY   /   {#AppVersion}';
   Brand.Left := ScaleX(16);
   Brand.Top := WizardForm.NextButton.Top + (WizardForm.NextButton.Height - Brand.Height) div 2;
-  WizardForm.PageNameLabel.Font.Color := $00412BFF;
-  WizardForm.FinishedHeadingLabel.Font.Color := $00412BFF;
-  WizardForm.WelcomeLabel1.Font.Color := $00412BFF;
+  WizardForm.PageNameLabel.Font.Color := $00F4EEEC;      // --text-primary #eceef4
+  WizardForm.FinishedHeadingLabel.Font.Color := $00F4EEEC;
+  WizardForm.WelcomeLabel1.Font.Color := $00F4EEEC;
+  WizardForm.WelcomeLabel2.Font.Color := $00B5A7A3;      // --text-secondary #a3a7b5
+  WizardForm.FinishedLabel.Font.Color := $00B5A7A3;
+  WizardForm.PageDescriptionLabel.Font.Color := $00B5A7A3;
 end;
 
 function CanAskFusely: Boolean;

@@ -10,22 +10,24 @@ Each project folder has exactly three parts:
 
 ```
 Apps/Fusely/
-├── Source Code/      source trees, one folder per version
+├── Source Code/      the source tree — one folder, updated in place
 ├── Releases/         finished builds, one folder per version
 └── Dependencies/     dependency files, one folder per version
 ```
 
 Rules:
 
-- Use one folder per version inside each of the three parts. Use the exact
-  version string as the folder name, for example `5.2.0-beta`.
-- Do not change or delete an older version folder. It is a record.
+- `Source Code/` holds one working tree, and that tree is a git repository.
+  Every change goes into it and is committed. Do not make a new folder for a
+  new version.
+- The tree keeps the folder name it already has (`5.3.2`) even when it holds a
+  newer version. The version is in the four version files, not in the name.
+- `Releases/` and `Dependencies/` still use one folder per version, with the
+  exact version string as the name, for example `5.5.0`.
+- Do not change or delete an older release or dependency folder. It is a record.
 - Do not keep project files in a chat folder. Chat folders are for scratch work only.
-- A newer version gets a new folder. Do not overwrite an old one.
-- The current source tree is the newest folder in `Source Code`.
-- Never rename, move or copy a source folder while an AI session has it open as
-  its working folder. The session stops working. Make a new folder and copy the
-  files in, then open the new folder.
+- Do not rename or move the source folder while an AI session has it open as its
+  working folder. The session stops working.
 
 ## 2. Fusely in one paragraph
 
@@ -42,6 +44,7 @@ crate and folder names, so `prism-core` is Fusely's own core crate.
 Source Code/<version>/
 ├── AGENTS.md                  this file
 ├── ROADMAP.md                 version history and next steps
+├── DESIGN.md                  short design spec; the setup follows it
 ├── Cargo.toml                 Rust workspace, holds the version
 ├── crates/                    Rust crates (prism-core, engine, and others)
 ├── app/                       React UI and src-tauri wrapper
@@ -86,8 +89,8 @@ If a build needs a new dependency file, put a copy in the matching
 
 | File | What it is | Size (5.5.0) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 311,531,923 B |
-| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,125,204 B |
+| `Fusely-<version>-x64-Setup.exe` | full installer, needs admin | 312,302,701 B |
+| `Fusely-<version>-x64-Update.exe` | thin updater, keeps settings | 16,895,937 B |
 | `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
 | `Fusely-<version>-firefox.zip` | extension for Firefox | 89,986 B |
 | `SHA256.txt` | hashes of the four files above | small |
@@ -130,9 +133,9 @@ Tools on this PC (as of 2026-12-27; this PC had no Rust, Node or Inno Setup):
 - Node: `%LOCALAPPDATA%\Programs\@codebufffreebuff-desktop\resources\node`
   (there is no separate Node or npm install).
 - Bun (Fastbuff): `%FREEBUFF_BUN%`.
-- Inno Setup 6.0.5, unpacked from its installer with `innoextract` (the 6.7.4
-  installer needs admin): `%TEMP%\is605\app\ISCC.exe`. `%TEMP%` is wiped, so
-  keep that folder or install Inno Setup 6 for real before the next build.
+- Inno Setup 6.7.4, installed for all users: `C:\Program Files (x86)\Inno Setup
+  6\ISCC.exe`. The setup uses the dark wizard style, which needs 6.6 or newer.
+  An older compiler still builds the same script, but the wizard is light.
 - Virus scanner: it blocks `esbuild.exe` and some `.exe` files in the project
   folders ("spawn UNKNOWN", "Permission denied"). The extension build fails
   there; the app build and the installers work.
@@ -185,10 +188,10 @@ A release is not finished until these are done:
 4. The same `AGENTS.md` and `ROADMAP.md` are in `Apps/Fusely/`, in the current
    `Source Code/<version>/` folder, and in `Codex/AGENTS.md` where the shared
    folder structure is written.
-5. The next source folder gets a copy of both files before work starts.
+5. Commit in the source tree, and copy both files to `Apps/Fusely/` and to
+   `Codex/AGENTS.md`.
 
-Do this for every new release and every new source tree, whoever made it —
-this AI or any other.
+Do this for every new release, whoever made it — this AI or any other.
 
 ## 9. Honesty rules
 
