@@ -15,29 +15,16 @@ DefaultDirName={autopf}\Fusely
 DefaultGroupName=Fusely
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
-#if VER >= EncodeVer(6,3,0)
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-#else
-ArchitecturesAllowed=x64
-ArchitecturesInstallIn64BitMode=x64
-#endif
 MinVersion=10.0.17763
 OutputBaseFilename=Fusely-{#AppVersion}-x64-Setup
 SetupIconFile={#PayloadDir}\fusely.ico
 UninstallDisplayIcon={app}\fusely.exe
 UninstallDisplayName=Fusely
-#if VER >= EncodeVer(6,6,0)
 WizardStyle=modern dark includetitlebar
-#endif
-#if VER < EncodeVer(6,6,0)
-WizardStyle=modern
-#endif
-#if VER >= EncodeVer(6,7,0)
 WizardBackColor=black
 WizardImageBackColor=black
-#endif
-; .bmp, because Inno Setup before 6.5.2 cannot read a .png here.
 WizardSmallImageFile=wizard-small.bmp
 WizardImageFile=wizard-image.bmp
 WizardImageStretch=no
@@ -87,10 +74,9 @@ ErrorCloseApplications=Windows could not close every application. Save your work
 Source: "{#PayloadDir}\MicrosoftEdgeWebView2RuntimeInstallerX64.exe"; DestDir: "{tmp}"; Flags: dontcopy nocompression
 #endif
 Source: "{#PayloadDir}\fusely.exe"; DestDir: "{app}"; Flags: ignoreversion
-; The GNU build loads WebView2 from this DLL. The MSVC build has it inside fusely.exe.
-#ifdef HasWebView2Loader
-Source: "{#PayloadDir}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion
-#endif
+; The GNU build loads WebView2 from this DLL; the MSVC build has it inside fusely.exe, so
+; the file is skipped when the payload has none.
+Source: "{#PayloadDir}\WebView2Loader.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "{#PayloadDir}\fusely-native-host.exe"; DestDir: "{app}"; Flags: ignoreversion restartreplace; Check: HostNeedsUpdate
 Source: "{#PayloadDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
@@ -147,7 +133,6 @@ function RaiseSetupWindow(Wnd: HWND): Boolean;
 function SetupWindowPos(Wnd, InsertAfter: HWND; X, Y, W, H: Integer; Flags: Cardinal): Boolean;
   external 'SetWindowPos@user32.dll stdcall';
 
-#if VER >= EncodeVer(6,3,0)
 function HostNeedsUpdate: Boolean;
 var
   Path: String;
@@ -161,13 +146,6 @@ begin
       Result := True;
     end;
 end;
-#else
-{ An older compiler has no file hash: the helper is always replaced. }
-function HostNeedsUpdate: Boolean;
-begin
-  Result := True;
-end;
-#endif
 
 function FreshInstall: Boolean;
 begin

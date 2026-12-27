@@ -945,8 +945,8 @@ pub async fn extension_folder(app: AppHandle, firefox: bool) -> CmdResult<Option
 }
 
 #[tauri::command]
-pub async fn open_browser(browser: String) -> CmdResult<()> {
-    crate::integration::open_browser(&browser)
+pub async fn open_browser(browser: String, url: Option<String>) -> CmdResult<()> {
+    crate::integration::open_browser(&browser, url.as_deref())
 }
 
 /// Opens Fusely's Chrome Web Store page in `browser`, or in the default browser when that one

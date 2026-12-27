@@ -318,8 +318,17 @@ html[data-window="main"][data-maximized] { --win-radius: 0px; }
   --control-border: #353535;
   --radius-control: 8px;
 }
-/* The solid tooltip is black, so its text must be light: the inverse text colour is near black. */
-[data-theme="dark"] .tooltip { color: var(--text-primary); }
+/* Tooltip: a solid chip in both themes. The text is set here, not by the "inverse"
+   colour pair: in dark mode the inverse text is near black, which read as dark grey
+   text on the dark (or light) tooltip. */
+.tooltip,
+[data-theme="dark"] .tooltip,
+[data-theme="light"] .tooltip {
+  color: #f4f5f8;
+  background: #22242c;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.10), var(--shadow-2);
+}
+.tooltip .kbd { opacity: 0.9; }
 [data-theme="dark"] :is(.menu--floating, .dialog, .modal, .toast, .popover) {
   box-shadow: inset 0 0 0 1px #333, 0 12px 38px rgb(0 0 0 / .55);
 }

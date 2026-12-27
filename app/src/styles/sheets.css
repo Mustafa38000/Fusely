@@ -13,13 +13,13 @@
 .snav__none { padding: 4px 8px; font-size: 12px; line-height: 1.4; color: var(--text-tertiary); overflow-wrap: anywhere; }
 .scontent { flex: 1; min-width: 0; border-inline-start: 1px solid var(--divider); background: var(--surface-base); overflow: auto; container: settings-content / inline-size; }
 [data-theme="light"] .scontent { background: rgb(255 255 255 / 0.78); }
-.sbody { padding: 24px 36px 36px; max-width: 860px; animation: prism-fade-in var(--dur-fast) var(--ease-standard); }
+.sbody { padding: 18px 28px 26px; max-width: 860px; animation: prism-fade-in var(--dur-fast) var(--ease-standard); }
 .sbody h1 { font-size: 22px; letter-spacing: -0.024em; margin-bottom: 4px; }
-.sbody .lead { color: var(--text-tertiary); margin: 4px 0 18px; font-size: 13px; line-height: 1.5; }
+.sbody .lead { color: var(--text-tertiary); margin: 2px 0 12px; font-size: 13px; line-height: 1.45; }
 .sbody > .btn { margin-top: 2px; }
 .sbody > .banner { margin-bottom: 16px; }
-.group { margin-bottom: 16px; }
-.group__t { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 0 0 8px 2px; }
+.group { margin-bottom: 12px; }
+.group__t { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 0 0 6px 2px; }
 .card { border-radius: 12px; background: var(--surface-raised); box-shadow: var(--highlight-top), inset 0 0 0 1px var(--border-subtle); }
 [data-theme="light"] .card { background: #fff; box-shadow: 0 1px 2px rgb(16 20 40 / 0.05), inset 0 0 0 1px rgb(16 20 40 / 0.07); }
 [data-theme="dark"] .sheet--settings {
@@ -34,12 +34,12 @@
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 [data-theme="dark"] .settings .snav > .input { background: #000; }
-.srow { display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 9px 16px; }
+.srow { display: flex; align-items: center; gap: 14px; min-height: 42px; padding: 6px 14px; }
 .srow--start { align-items: flex-start; }
 .srow + .srow { border-top: 1px solid var(--divider); }
 .srow__txt { flex: 1; min-width: 0; }
 .srow__t1 { font-size: 13px; font-weight: 500; }
-.srow__t2 { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; overflow-wrap: anywhere; }
+.srow__t2 { font-size: 12px; color: var(--text-tertiary); margin-top: 1px; line-height: 1.4; overflow-wrap: anywhere; }
 .srow > .input, .srow > label.input { width: 300px; flex: none; }
 .srow > .textarea { width: 340px; flex: none; }
 .srow .withbtn { width: 380px; flex: none; }
@@ -49,7 +49,7 @@
   .sbody h1 { font-size: 18px; }
   .sbody .lead { margin-bottom: 12px; font-size: 12px; }
   .sbody .twocol { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .srow { min-height: 46px; gap: 7px 12px; padding: 8px 11px; flex-wrap: wrap; }
+  .srow { min-height: 38px; gap: 6px 12px; padding: 6px 11px; flex-wrap: wrap; }
   .srow__txt { flex: 1 1 164px; }
   .srow__t1 { font-size: 12.5px; overflow-wrap: anywhere; }
   .srow > .input, .srow > label.input, .srow > .textarea { width: min(100%, 238px); max-width: 100%; }

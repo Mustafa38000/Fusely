@@ -282,8 +282,8 @@ export const api = {
   installUpdate: () => invoke<void>("install_update"),
   /** The folder to pick in the browser's "Load unpacked" dialog. */
   extensionFolder: (firefox: boolean) => invoke<string | null>("extension_folder", { firefox }),
-  /** Starts (or focuses) the browser. It can't be sent to `chrome://extensions` directly. */
-  openBrowser: (browser: string) => invoke<void>("open_browser", { browser }),
+  /** Starts (or focuses) the browser on `url`, such as its extensions page. */
+  openBrowser: (browser: string, url?: string | null) => invoke<void>("open_browser", { browser, url: url ?? null }),
   /** Fusely's Chrome Web Store page in that browser (the default browser if it can't start). */
   /** Linux: a sound through the system's player (see NATIVE_SOUNDS). */
   /** Extract a finished ZIP into a folder beside it and open that folder (#56). */

@@ -85,13 +85,18 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
   const address = PAGE[current];
   const browserName = SHORT[current] ?? current;
   const extensionPath = folder && firefox ? `${folder}${OS === "windows" ? "\\" : "/"}manifest.json` : folder;
+  // Opens the browser straight on its extensions page. When it cannot start, the address is
+  // copied instead, so the user can paste it.
   const openPage = async () => {
-    const copied = await copyText(address);
-    await api.openBrowser(current).catch(() => undefined);
-    toast(copied ? t("Address copied") : t("Type {address}", { address }), {
-      kind: copied ? "success" : undefined,
-      body: t("Open {browser} and paste the address into its address bar.", { browser: browserName }),
-    });
+    try {
+      await api.openBrowser(current, address);
+    } catch {
+      const copied = await copyText(address);
+      toast(copied ? t("Address copied") : t("Type {address}", { address }), {
+        kind: copied ? "success" : undefined,
+        body: t("Open {browser} and paste the address into its address bar.", { browser: browserName }),
+      });
+    }
   };
   const copyExtension = async () => {
     if (extensionPath && await copyText(extensionPath)) toast(t("Extension path copied"), { kind: "success" });
@@ -114,7 +119,7 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
             <p className="bstep__d"><code className="selectable">{address}</code></p>
           </div>
           <button type="button" className="btn btn--sm" onClick={() => void openPage()}>
-            <Icon name="browser" size={14} /> {t("Copy & open {browser}", { browser: browserName })}
+            <Icon name="browser" size={14} /> {t("Open extensions page")}
           </button>
         </li>
         <li className="bstep">

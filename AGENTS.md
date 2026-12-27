@@ -126,16 +126,19 @@ Tools on this PC (as of 2026-12-27; this PC had no Rust, Node or Inno Setup):
   with `rustup-init -y --default-host x86_64-pc-windows-gnu --profile minimal`.
   There is no Visual Studio and no MSVC toolchain on this PC.
 - The GNU build makes `WebView2Loader.dll` beside `fusely.exe`, and the app
-  needs that DLL in its folder. `build-release.ps1` adds it to the Setup and
-  the Update by itself when it finds it. An MSVC build has no such DLL.
+  needs that DLL in its folder. `build-release.ps1` copies it into the payload
+  when it finds it, and `fusely.iss` always lists it in `[Files]` with
+  `skipifsourcedoesntexist`, so an MSVC build (loader inside `fusely.exe`) still
+  builds from the same script.
 - Linker for the GNU target: WinLibs GCC 16.2.0 (UCRT) in
   `%TEMP%\mingw\mingw64\bin`. Add it to `PATH` before `cargo build`.
 - Node: `%LOCALAPPDATA%\Programs\@codebufffreebuff-desktop\resources\node`
   (there is no separate Node or npm install).
 - Bun (Fastbuff): `%FREEBUFF_BUN%`.
 - Inno Setup 6.7.4, installed for all users: `C:\Program Files (x86)\Inno Setup
-  6\ISCC.exe`. The setup uses the dark wizard style, which needs 6.6 or newer.
-  An older compiler still builds the same script, but the wizard is light.
+  6\ISCC.exe`. `fusely.iss` uses the dark wizard style, which needs 6.6 or newer.
+  It has no version checks and no older-compiler fallbacks: 6.7.4 is the one
+  compiler to use.
 - Virus scanner: it blocks `esbuild.exe` and some `.exe` files in the project
   folders ("spawn UNKNOWN", "Permission denied"). The extension build fails
   there; the app build and the installers work.

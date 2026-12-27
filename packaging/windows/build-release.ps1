@@ -42,10 +42,9 @@ Remove-Item -Recurse -Force $payload -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $payload | Out-Null
 Copy-Item -LiteralPath $appExe (Join-Path $payload "fusely.exe")
 Copy-Item -LiteralPath $hostExe (Join-Path $payload "fusely-native-host.exe")
-# The GNU build loads WebView2 from this DLL; the MSVC build does not make one.
+# The GNU build loads WebView2 from this DLL; the MSVC build has it inside fusely.exe.
 $webview2Loader = Join-Path $releaseDir "WebView2Loader.dll"
-$hasLoader = Test-Path -LiteralPath $webview2Loader
-if ($hasLoader) { Copy-Item -LiteralPath $webview2Loader (Join-Path $payload "WebView2Loader.dll") }
+if (Test-Path -LiteralPath $webview2Loader) { Copy-Item -LiteralPath $webview2Loader (Join-Path $payload "WebView2Loader.dll") }
 Copy-Item -LiteralPath (Join-Path $root "app\src-tauri\icons\icon.ico") (Join-Path $payload "fusely.ico")
 Copy-Item -LiteralPath (Join-Path $root "LICENSE") $payload
 Copy-Item -LiteralPath (Join-Path $root "THIRD_PARTY.md") $payload
@@ -64,13 +63,11 @@ foreach ($n in @("Fusely-$Version-x64-Setup.exe", "Fusely-$Version-x64-Update.ex
 }
 
 Write-Host "=== Building Setup ==="
-$defines = @("/Q")
-if ($hasLoader) { $defines += "/DHasWebView2Loader" }
-& $iscc @defines "/DPayloadDir=$payload" "/DAppVersion=$numericVersion" "/O$out" "/FFusely-$Version-x64-Setup" $iss
+& $iscc "/Q" "/DPayloadDir=$payload" "/DAppVersion=$numericVersion" "/O$out" "/FFusely-$Version-x64-Setup" $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC Setup failed with code $LASTEXITCODE" }
 
 Write-Host "=== Building Update ==="
-& (Join-Path $root "packaging\windows\build-update.ps1") -App (Join-Path $payload "fusely.exe") -Version $numericVersion -InnoCompiler $iscc -OutputDirectory $out -HasWebView2Loader:$hasLoader
+& (Join-Path $root "packaging\windows\build-update.ps1") -App (Join-Path $payload "fusely.exe") -Version $numericVersion -InnoCompiler $iscc -OutputDirectory $out
 $oldUpdate = Join-Path $out "Fusely-$numericVersion-x64-Update.exe"
 $newUpdate = Join-Path $out "Fusely-$Version-x64-Update.exe"
 if (Test-Path -LiteralPath $oldUpdate) { Move-Item -Force -LiteralPath $oldUpdate -Destination $newUpdate }

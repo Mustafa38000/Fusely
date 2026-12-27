@@ -46,8 +46,18 @@ Design:
 
 Fixed:
 
-- Tooltips in dark mode were black text on the black tooltip surface. They now
-  use `--text-primary`.
+- Tooltips in dark mode were black text on the dark tooltip surface. The
+  tooltip now sets its own colours (`#f4f5f8` on `#22242c`) in both themes, so
+  no theme's "inverse" colour can darken the text.
+- Settings rows took 54 px each and needed a lot of scrolling. Rows are now
+  42 px, with smaller page and group spacing.
+- The browser extension step said "Copy & open Chrome" and copied the address.
+  The button now says "Open extensions page" and opens the browser on
+  `chrome://extensions` (or the browser's own extensions page).
+- `fusely.iss` had version checks and older-compiler fallbacks. It now has one
+  code path for Inno Setup 6.7.4: always the dark wizard, always the native
+  host hash check, and `WebView2Loader.dll` listed once with
+  `skipifsourcedoesntexist`.
 - Double-clicking a running download opened a second window for it. When its
   progress window is open, Fusely now brings that window to the front.
 - The Thunder animation left a trail of the last frame on high-DPI screens
@@ -65,18 +75,17 @@ Built with:
   copy of the source at `C:\fbuild` (the folder name `Source Code` has a space,
   and `windres` cannot use a path with a space).
 - Inno Setup 6.7.4, installed per machine (`Program Files (x86)`). The setup
-  uses the dark wizard style, so it needs 6.6 or newer. `fusely.iss` keeps
-  version checks so an older compiler still builds it, but then the wizard is
-  light.
+  uses the dark wizard style, so it needs 6.6 or newer. `fusely.iss` has one
+  code path: no version checks and no older-compiler fallbacks. The native
+  host is always replaced when its hash differs.
 - The GNU build loads WebView2 from `WebView2Loader.dll`, so the DLL now goes
   into the app folder, in the Setup and in the Update. Without it the app
-  stopped with "WebView2Loader.dll was not found". The scripts add it only
-  when the build makes one; an MSVC build has the loader inside `fusely.exe`.
+  stopped with "WebView2Loader.dll was not found". `fusely.iss` always lists
+  the DLL with `skipifsourcedoesntexist`; an MSVC build has the loader inside
+  `fusely.exe` and simply has no file to copy.
 - The wizard images are `packaging/windows/wizard-image.bmp` (164x314) and
   `wizard-small.bmp` (55x55), made from `app/src-tauri/icons/icon.png` on
-  black. The PNGs cannot be used there: Inno Setup reads PNG wizard images
-  only from 6.5.2, and 6.0.5 took the file without a compile error and then
-  failed at start with "bitmap image not found".
+  black. They stay `.bmp` files.
 
 Open items:
 

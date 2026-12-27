@@ -147,11 +147,9 @@ pub fn refresh_extension_copies(app: &AppHandle) {
     }
 }
 
-/// Starts (or focuses) the browser with a new window. Browsers refuse to open their internal
-/// pages (`chrome://extensions`) from the command line, so the UI copies that address for the
-/// user to paste.
-pub fn open_browser(browser: &str) -> Result<(), String> {
-    launch(browser, None).map_err(|e| format!("Could not start the browser: {e}"))
+/// Starts (or focuses) the browser, on `url` when there is one (its extensions page).
+pub fn open_browser(browser: &str, url: Option<&str>) -> Result<(), String> {
+    launch(browser, url).map_err(|e| format!("Could not start the browser: {e}"))
 }
 
 #[cfg(windows)]

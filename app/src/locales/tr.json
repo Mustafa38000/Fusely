@@ -133,7 +133,7 @@
   "Type {address}": "{address} adresini yazın",
   "Your browser": "Tarayıcınız",
   "Open the add-ons debugging page": "Eklenti hata ayıklama sayfasını açın",
-  "Copy & open {browser}": "Kopyala ve {browser} tarayıcısını aç",
+  "Open extensions page": "Uzantılar sayfasını aç",
   "Copy path": "Yolu kopyala",
   "Copy link": "Bağlantıyı kopyala",
   "Waiting for the extension…": "Uzantı bekleniyor…",
