@@ -87,9 +87,9 @@ export function Modal({ open, onClose, title, icon, width = 480, height, footer,
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             {title !== undefined && (
-              <header className="modal__header">
+              <header className="modal__header" data-tauri-drag-region>
                 {icon}
-                <h2 className="modal__title">{title}</h2>
+                <h2 className="modal__title" data-tauri-drag-region>{title}</h2>
                 <button type="button" className="tb-btn modal__close" aria-label={t("Close")} data-tip={t("Close")} data-kbd="Esc" onClick={onClose}>
                   <Icon name="close" size={16} strokeWidth={1.6} />
                 </button>

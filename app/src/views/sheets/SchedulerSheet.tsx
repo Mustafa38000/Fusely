@@ -315,7 +315,7 @@ function QueueFiles({ id }: { id: string }) {
   if (!files.length)
     return (
       <div className="qbody">
-        <p className="hint">{t("This queue is empty. Right-click downloads in the list and choose {command}.", { command: t("Move to queue") })}</p>
+        <p className="hint">{t("This queue is empty. Pick it in the Download File dialog when you add a download.")}</p>
       </div>
     );
   const move = (from: number, to: number) => {

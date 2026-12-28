@@ -5,14 +5,51 @@ comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/5.3.2` (version inside: `5.5.0`)
-- Current release: `Releases/5.5.0` (rebuilt 2026-12-27, second build)
-- Status: 5.5.0. One Setup is built and hashed (16.9 MB, no separate Update).
-  The 5.5.0 Setup is not installed on this PC yet, so the tooltip, the compact
-  settings rows and the extensions button are not verified in the installed
-  program. The wizard itself was looked at on this PC in a preview build with
-  the same script: welcome, directory, ready and finished pages. The WebView2
-  download path could not be run here, because this PC already has the runtime.
+- Current source: `Source Code/5.3.2` (version inside: `5.5.1`)
+- Current release: `Releases/5.5.1` (built 2026-12-27)
+- Status: 5.5.1. One Setup is built and hashed (16,897,064 B, no separate
+  Update). The 5.5.1 Setup is not installed on this PC yet, so the smaller
+  right-click menu, the fixed progress window, dragging the window with
+  Settings open and the installed app's screens are not verified in the
+  installed program. The WebView2 download path could not be run here,
+  because this PC already has the runtime.
+
+## 5.5.1 — smaller list menu, fixed progress window, updater texts
+
+Date: 2026-12-27. Folder: `Releases/5.5.1`. Source: `Source Code/5.3.2`
+(the folder name is the old one; the tree holds 5.5.1).
+
+Changed:
+
+- The download list's right-click menu no longer has Move to folder…, Move to
+  queue, Move up in queue or Move down in queue. Remove from queue stays. An
+  empty queue now says to pick the queue in the Download File dialog.
+- The download progress window keeps its size: it cannot be resized and a
+  double click on its title bar does not maximize it. The details window can
+  still be resized.
+- Settings and the other in-window sheets can move the main window: dragging
+  their header moves it.
+- The Setup offers `C:\Program Files\Fusely` as the install folder
+  (`{commonpf}\Fusely`).
+- All 13 translations have the 5.5.0 updater texts; three texts the code no
+  longer uses were removed. The i18n test passes without changes.
+- The version is 5.5.1 in `Cargo.toml`, `app/package.json`,
+  `extension/package.json` and `tauri.conf.json`.
+- `SETUP.md` is new: the one reference for the installer (facts, wizard
+  design, install path, WebView2 flow, build steps, traps).
+
+Security:
+
+- Windows Defender found the Expiro file infector in 209 EXE files in the
+  source tree: `.bin` shims in both `node_modules` folders, one `tsc.exe`, and
+  build-script EXEs under `target/`. They were removed, `tsc.exe` was replaced
+  from npm, and scans of the source, `C:\fbuild`, the install folder and this
+  release found no threats. The shipped Setup was already clean.
+
+Setup: `Fusely-5.5.1-x64-Setup.exe`, 16,897,064 B, SHA-256
+`6CAAE50083FAA8FAE9B6DCDF23D765595FC82DB826CCE0635EC35CF7BE53113A`.
+The extension zips are built again for 5.5.1 (`39B3565A…`, 90,269 B;
+`4746A632…`, 89,992 B).
 
 ## 5.5.0 — automatic updates, compact menu, settings layout
 

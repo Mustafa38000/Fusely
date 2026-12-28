@@ -36,7 +36,7 @@ export function EmptyState() {
   } else if (view.kind === "queue") {
     icon = "queue";
     title = queueLabel ? t("{queue} is empty", { queue: queueLabel }) : t("This queue is empty");
-    text = t("Right-click downloads and choose Move to queue, or pick this queue in the Download File dialog.");
+    text = t("Pick this queue in the Download File dialog when you add a download.");
     cta = null;
   } else if (view.kind === "status" && view.id === "finished") {
     icon = "finished";

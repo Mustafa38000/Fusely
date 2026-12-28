@@ -48,7 +48,8 @@ fn spec(kind: &str) -> Spec {
             };
             Spec {
                 min_size: Some((520.0, 252.0)),
-                ..s(TRANSFER_SIZE.0, TRANSFER_SIZE.1, complete, !complete, title)
+                // Only the details window can be resized; the progress popup keeps its size.
+                ..s(TRANSFER_SIZE.0, TRANSFER_SIZE.1, complete, kind == "details", title)
             }
         }
         "torrent" => s(680.0, 456.0, true, true, "Add Torrent"),
@@ -85,8 +86,9 @@ pub const REMEMBER_POSITION: &[&str] = if cfg!(windows) {
     &["details"]
 };
 
-/// Windows (#102): of those, the ones that also come back at their last size.
-const REMEMBER_SIZE: &[&str] = &["progress"];
+/// Windows (#102): of those, the ones that also come back at their last size. None: every
+/// remembered dialog has the app's own size.
+const REMEMBER_SIZE: &[&str] = &[];
 
 /// The window-state plugin keeps one entry per kind of window: `capture-<id>` → `capture`.
 /// (Before, every Download Details window kept its own entry, forever.)
@@ -310,6 +312,7 @@ fn create(app: &AppHandle, kind: &str, label: &str, route: &str) -> tauri::Resul
         .inner_size(width, height)
         .min_inner_size(min_w, min_h)
         .resizable(sp.resizable)
+        .maximizable(sp.resizable)
         .decorations(false)
         .transparent(true)
         .shadow(false)

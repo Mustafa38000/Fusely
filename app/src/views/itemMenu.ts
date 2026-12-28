@@ -4,7 +4,7 @@ import { actions } from "../lib/actions";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { GIF_MAX_SECONDS, PRESETS, presetLabel, quickTargets, TARGET_NAMES } from "../lib/media";
-import { canPause, canResume, displayName } from "../lib/present";
+import { canPause, canResume } from "../lib/present";
 import { useApp } from "../lib/store";
 import { mediaPath, openTools, quickConvert } from "../lib/tools";
 import { attempt, type MenuEntry, useUi } from "../lib/ui";
@@ -28,15 +28,6 @@ export function itemMenu(ids: string[]): MenuEntry[] {
 
   const done = one?.status === "completed";
   const inQueue = list.some((i) => i.queueId);
-  const queueEntries: MenuEntry[] = [
-    ...st.queues.map((q) => ({
-      label: displayName(q.name),
-      checked: list.every((i) => i.queueId === q.id),
-      onSelect: () => actions.moveToQueue(ids, q.id),
-    })),
-    { separator: true },
-    { label: t("Remove from queue"), disabled: !inQueue, onSelect: () => actions.moveToQueue(ids, null) },
-  ];
 
   // A finished picture, song or video: convert it, or make it smaller for a size limit.
   const media = mediaPath(one);
@@ -84,10 +75,7 @@ export function itemMenu(ids: string[]): MenuEntry[] {
     { label: t("Refresh download address…"), icon: "refresh-url", disabled: !one || done, onSelect: () => one && ui.openDialog({ kind: "refreshUrl", id: one.id }) },
     { label: t("Speed limit…"), icon: "speed-limiter", onSelect: () => ui.openDialog({ kind: "speedLimit", ids }) },
     { separator: true },
-    { label: t("Move to folder…"), icon: "folder-open", onSelect: () => void actions.moveToFolder(ids) },
-    { label: t("Move to queue"), icon: "queue", submenu: queueEntries },
-    { label: t("Move up in queue"), icon: "chevron-up", disabled: !inQueue, onSelect: () => actions.moveInQueue(ids, -1) },
-    { label: t("Move down in queue"), icon: "chevron-down", disabled: !inQueue, onSelect: () => actions.moveInQueue(ids, 1) },
+    { label: t("Remove from queue"), icon: "queue", disabled: !inQueue, onSelect: () => actions.moveToQueue(ids, null) },
     { separator: true },
     { label: ids.length > 1 ? t("Copy links") : t("Copy link"), icon: "copy", kbd: "Ctrl C", onSelect: () => void actions.copyLinks(ids) },
     { label: t("Details"), icon: "activity", disabled: !one, onSelect: () => one && actions.details(one.id) },

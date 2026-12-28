@@ -87,11 +87,11 @@ If a build needs a new dependency file, put a copy in the matching
 
 `Releases/<version>/` holds only finished files, with these names:
 
-| File | What it is | Size (5.5.0) |
+| File | What it is | Size (5.5.1) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | the installer and the updater, needs admin | 16,897,037 B |
-| `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,270 B |
-| `Fusely-<version>-firefox.zip` | extension for Firefox | 89,986 B |
+| `Fusely-<version>-x64-Setup.exe` | the installer and the updater, needs admin | 16,897,064 B |
+| `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,269 B |
+| `Fusely-<version>-firefox.zip` | extension for Firefox | 89,992 B |
 | `SHA256.txt` | hashes of the three files above | small |
 
 `SHA256.txt` format: one line per file, upper-case hash, two spaces, file name.
@@ -102,13 +102,17 @@ those as they are.
 
 ## 6. Setup format
 
+**Read `SETUP.md` (in the source root and in `Apps/Fusely/`) first for anything
+about the installer.** It has the full facts, wizard design, install path,
+WebView2 flow, build steps and traps. The short version follows.
+
 There is one installer, `packaging/windows/fusely.iss`, with Inno Setup 6. It
 installs Fusely on a new PC, updates an older Fusely in place, and is also the
 file the app downloads for its silent update. There is no separate Update EXE.
 
 - `AppId=Fusely.DownloadManager` — this value must never change, or Windows
   treats the new build as a different program.
-- `AppName=Fusely`, publisher `FUSORS`, install folder `{autopf}\Fusely`
+- `AppName=Fusely`, publisher `FUSORS`, install folder `{commonpf}\Fusely`
   (that is `C:\Program Files\Fusely`).
 - Requires admin. Windows 10 build 17763 or newer. x64 only.
 - Compression `lzma2` with solid compression. Dark modern wizard.
@@ -141,7 +145,9 @@ Tools on this PC (as of 2026-12-27; this PC had no Rust, Node or Inno Setup):
 - Linker for the GNU target: WinLibs GCC 16.2.0 (UCRT) in
   `%TEMP%\mingw\mingw64\bin`. Add it to `PATH` before `cargo build`.
 - Node: `%LOCALAPPDATA%\Programs\@codebufffreebuff-desktop\resources\node`
-  (there is no separate Node or npm install).
+  (there is no separate Node or npm install). Run `node` directly; do not use
+  `node_modules/.bin/*.exe` (209 EXEs were infected with Expiro and were
+  deleted — see `SETUP.md` section 8).
 - Bun (Fastbuff): `%FREEBUFF_BUN%`.
 - Inno Setup 6.7.4, installed for all users: `C:\Program Files (x86)\Inno Setup
   6\ISCC.exe`. `fusely.iss` uses the dark wizard style, which needs 6.6 or newer.
