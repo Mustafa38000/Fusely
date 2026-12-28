@@ -311,7 +311,6 @@ async fn github_update() -> CmdResult<Option<GithubRelease>> {
         url: asset.browser_download_url.clone(),
         sha256,
         bytes: asset.size,
-        kind: "full".into(),
         notes: release.body.clone(),
     }))
 }
@@ -324,7 +323,6 @@ struct GithubRelease {
     url: String,
     sha256: String,
     bytes: u64,
-    kind: String,
     notes: Option<String>,
 }
 
