@@ -1,4 +1,4 @@
-# Prism — launch film
+# Fusely — launch film
 
 | File | What | Spec |
 |---|---|---|
@@ -10,7 +10,7 @@
 | `../keyvisual/` | 4K key-visual stills of the 3D prism (plus portrait, square and alpha variants) | see its README |
 
 Everything in the film was made for it. There is no stock footage, no third-party music and no
-samples. The UI you see is the **real Prism UI**, captured frame by frame from the app's browser
+samples. The UI you see is the **real Fusely UI**, captured frame by frame from the app's browser
 demo.
 
 ## How it was made
@@ -116,7 +116,7 @@ Editing a time in `timeline.json` moves the picture and the sound together.
 
 * All benchmark numbers come from `docs/benchmarks.md`: 15× = scenario A (61.8 vs 4.0 MiB/s,
   1 GiB, 4 MiB/s per connection), 966 MiB/s = scenario B (2 GiB in 2.12 s), up to 32 connections,
-  crash-safe resume, and the measured 257 ms from a browser click to Prism.
+  crash-safe resume, and the measured 257 ms from a browser click to Fusely.
 * The browser and video site are generic mock-ups: no browser or site logos or brand marks.
   The video player plays the film itself.
 * The demo content is fictional (example.com hosts). Big Buck Bunny, in the real video

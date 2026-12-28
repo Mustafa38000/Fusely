@@ -1,6 +1,6 @@
-# Prism — marketing assets
+# Fusely — marketing assets
 
-All graphics are built from the real app UI (demo backend, captured at 2×) and the Prism
+All graphics are built from the real app UI (demo backend, captured at 2×) and the Fusely
 design system (`app/src/design`), composed as HTML in `src/` and rendered with headless Edge.
 Every composition exists in a dark and a light variant unless noted.
 
@@ -42,7 +42,7 @@ Every composition exists in a dark and a light variant unless noted.
 - `prism-mark-on-dark.svg`: white-glass mark for dark backgrounds.
 - `prism-mark-mono.svg`: one colour, uses `currentColor`.
 - `prism-mark-white.svg`, `prism-mark-black.svg`: single-colour versions.
-- `prism-wordmark-for-dark-bg.svg`, `prism-wordmark-for-light-bg.svg`: mark plus the “Prism” name in outlined Inter.
+- `prism-wordmark-for-dark-bg.svg`, `prism-wordmark-for-light-bg.svg`: mark plus the “Fusely” name in outlined Inter.
 - `prism-app-icon.svg`: 1024 px app icon. `prism-app-icon-small.svg`: simplified version for 32 px and below.
 
 `png/`

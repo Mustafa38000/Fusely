@@ -1,4 +1,4 @@
-# Prism — key visuals ("One beam. Many rays.")
+# Fusely — key visuals ("One beam. Many rays.")
 
 3D hero stills of the brand metaphor: a white beam enters a glass prism and splits into the
 spectral rays (= parallel connections). Rendered in Blender 5.2 / Cycles (OptiX, 192 spp,
@@ -7,7 +7,7 @@ OptiX denoiser, AgX "Medium High Contrast", compositor bloom) from
 
 | File | Size | Composition / free space for type |
 |---|---|---|
-| `prism-kv-01-hero-3840x2160.png` | 3840×2160 | Prism left third, rays fan to the right edge. Empty top-left and lower-left. |
+| `prism-kv-01-hero-3840x2160.png` | 3840×2160 | Fusely left third, rays fan to the right edge. Empty top-left and lower-left. |
 | `prism-kv-02-macro-3840x2160.png` | 3840×2160 | 135 mm close-up of the exit face: real Cycles dispersion inside the glass, rays fanning to the right, shallow depth of field. Dark lower-left and bottom band. |
 | `prism-kv-03-lanes-3840x2160.png` | 3840×2160 | Rays bend into 16 parallel lanes (the app's connection lanes, spectrum-1…8 ×2). Empty top and bottom bands. |
 | `prism-kv-04-burst-3840x2160.png` | 3840×2160 | Low angle down the rays; dramatic perspective. Empty left half. |

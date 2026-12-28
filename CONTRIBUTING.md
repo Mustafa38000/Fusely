@@ -1,6 +1,6 @@
-# Contributing to Prism
+# Contributing to Fusely
 
-Thanks for helping make Prism better! Bug reports, ideas, translations, docs and code are all
+Thanks for helping make Fusely better! Bug reports, ideas, translations, docs and code are all
 welcome.
 
 ## Ways to help

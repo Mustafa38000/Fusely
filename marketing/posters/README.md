@@ -1,4 +1,4 @@
-# Prism — posters & ad banners
+# Fusely — posters & ad banners
 
 Every file comes in `-dark` and `-light`. All compositions are HTML in `src/`, rendered with headless Edge.
 

@@ -1,8 +1,8 @@
 # prism-native-host
 
 Tiny Rust binary (≈1 MB, starts and answers in a few ms) that browsers start through
-**native messaging** (`dev.prism.host`). It relays every message from the Prism extension
-to the running Prism app over loopback HTTP and writes the app's reply back.
+**native messaging** (`dev.prism.host`). It relays every message from the Fusely extension
+to the running Fusely app over loopback HTTP and writes the app's reply back.
 
 The crate is also a **library** the app core reuses (`default-features = false` drops the
 HTTP client):
@@ -33,8 +33,8 @@ App data dir:
 
 | OS | Path |
 |---|---|
-| Windows | `%APPDATA%\Prism` |
-| macOS | `~/Library/Application Support/Prism` |
+| Windows | `%APPDATA%\Fusely` |
+| macOS | `~/Library/Application Support/Fusely` |
 | Linux / other Unix | `$XDG_DATA_HOME/prism` (if set and absolute), else `~/.local/share/prism` |
 | any | **`PRISM_DATA_DIR`** env var overrides all of the above (tests, portable/dev setups) |
 
@@ -42,7 +42,7 @@ Files in the data dir:
 
 | File | Written by | Content |
 |---|---|---|
-| `ipc.json` | app | `{"port": u16, "token": "<hex, 64 chars recommended>", "pid": u32, "version": "x.y.z", "challenge": true}`. `challenge` (since 1.2.12): `GET /v1/health` with `X-Prism-Challenge: <hex>` answers `"proof"`, HMAC-SHA256 of `prism-ipc-health-v1:<challenge>` keyed with the token, and the host sends nothing until it checked one (a program that took the port of an app that quit without deleting the file can't make it). Without it the host goes on as before. Write it atomically (temp file + rename) **after** the IPC server listens; delete it on clean exit. The host `stat`s it on every request and re-reads it when it changes, so a removed file is detected instantly (a stale file pointing at a dead port costs one 600 ms connect timeout). |
+| `ipc.json` | app | `{"port": u16, "token": "<hex, 64 chars recommended>", "pid": u32, "version": "x.y.z", "challenge": true}`. `challenge` (since 1.2.12): `GET /v1/health` with `X-Fusely-Challenge: <hex>` answers `"proof"`, HMAC-SHA256 of `prism-ipc-health-v1:<challenge>` keyed with the token, and the host sends nothing until it checked one (a program that took the port of an app that quit without deleting the file can't make it). Without it the host goes on as before. Write it atomically (temp file + rename) **after** the IPC server listens; delete it on clean exit. The host `stat`s it on every request and re-reads it when it changes, so a removed file is detected instantly (a stale file pointing at a dead port costs one 600 ms connect timeout). |
 | `app-path` | app (optional) | One line: absolute path of the app launcher. Needed for AppImage (mount path changes every run): the app copies the host to `<data dir>/bin/prism-native-host` (stable path for the manifests) and writes `$APPIMAGE` here. Harmless on other OSes. |
 | `logs/native-host.log` (+ `.log.1`) | host | Rotated at 1 MiB. Debug lines only with `PRISM_HOST_DEBUG=1`. stdout is never used for anything but protocol frames. |
 | `native-messaging/dev.prism.host.chromium.json`, `…firefox.json` | `register` (Windows) | Host manifests the registry keys point to. |
@@ -73,7 +73,7 @@ for `ipc.json` + a successful `GET /v1/health` (with the proof when `challenge` 
 with the token) for up to **8 s**. Only one launch happens at a
 time. App executable resolution order: env **`PRISM_APP_PATH`** → the path in
 **`<data dir>/app-path`** (if the file and its target exist) → **`prism(.exe)` next to the
-host binary** (on macOS the host sits in `Prism.app/Contents/MacOS/` next to `prism`).
+host binary** (on macOS the host sits in `Fusely.app/Contents/MacOS/` next to `prism`).
 
 `--background` contract for the app: start without showing a window (tray only), be
 single-instance (forward to the running instance), start the IPC server, write `ipc.json`,
@@ -148,7 +148,7 @@ cargo test -p prism-native-host
 
 * unit: framing (fragmented reads, 5 MiB frames, limits), argument detection (Chrome/Firefox
   invocations vs subcommands), data-dir and app-path resolution, manifest generation,
-  a sandboxed register → status → unregister cycle (temp dir + `HKCU\Software\PrismTest<pid>`).
+  a sandboxed register → status → unregister cycle (temp dir + `HKCU\Software\FuselyTest<pid>`).
 * `tests/relay.rs`: spawns the built binary against a std-only mock app (`PRISM_DATA_DIR`):
   relay + latency, malformed JSON, `hostPing`, concurrency (slow request doesn't block a fast
   one), oversized reply, structured app errors, 2 MiB incoming message, EOF → exit 0,

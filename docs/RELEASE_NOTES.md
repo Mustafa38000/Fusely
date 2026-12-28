@@ -1,4 +1,4 @@
-# Prism 1.3.1 — One beam. Many rays.
+# Fusely 1.3.1 — One beam. Many rays.
 
 A fast, open-source download manager for Windows, Linux and macOS, with browser integration
 and video downloads.
@@ -19,22 +19,22 @@ and video downloads.
 
 ### Fixes
 
-* **Windows**: Prism no longer turns itself back on in the startup apps after you turned it off in
-  Windows (Task Manager or Settings → Apps → Startup). Prism's own setting now follows Windows
+* **Windows**: Fusely no longer turns itself back on in the startup apps after you turned it off in
+  Windows (Task Manager or Settings → Apps → Startup). Fusely's own setting now follows Windows
   ([#247](https://github.com/FortoGraphy/prism-download-manager/issues/247)).
 * **macOS**: long MP4 videos no longer lose their sound after about 5 minutes in QuickTime and other
-  Apple players. ffmpeg 9.1 stopped writing the movie timescale Apple expects. Prism now sets it
+  Apple players. ffmpeg 9.1 stopped writing the movie timescale Apple expects. Fusely now sets it
   for every MP4 and M4A it writes, including what yt-dlp merges ([#241](https://github.com/FortoGraphy/prism-download-manager/issues/241)). Thanks to
   Stelf4659 for finding the cause, and to JlassiRafet ([PR #246](https://github.com/FortoGraphy/prism-download-manager/pull/246))!
 * **Windows**: the installer shows what it's doing instead of hiding it behind *Show details*
   ([#242](https://github.com/FortoGraphy/prism-download-manager/issues/242)). Thanks to JlassiRafet ([PR #248](https://github.com/FortoGraphy/prism-download-manager/pull/248))!
-* When a file can't be prepared for dragging out of Prism, the drag now stops and the log says
-  why, instead of Prism closing.
+* When a file can't be prepared for dragging out of Fusely, the drag now stops and the log says
+  why, instead of Fusely closing.
 
 ## What's new in 1.3.0
 
-* **Prism for AI agents and the command line** ([#232](https://github.com/FortoGraphy/prism-download-manager/issues/232)). Claude, Cursor, VS Code and
-  other apps that speak MCP can download with Prism: files, videos from video sites and magnet
+* **Fusely for AI agents and the command line** ([#232](https://github.com/FortoGraphy/prism-download-manager/issues/232)). Claude, Cursor, VS Code and
+  other apps that speak MCP can download with Fusely: files, videos from video sites and magnet
   links, then follow them, wait until they finish and find the file. Your scripts get the same
   from the command line (`prism-native-host add <url> --wait`, `list`, `pause`, `limit 2M`, …).
   It's off until you turn it on in Settings → *MCP & CLI*, which also has the MCP
@@ -58,7 +58,7 @@ and video downloads.
 
 ### Fixes
 
-* **macOS**: closing a download's window or the mini window no longer crashes Prism ([#233](https://github.com/FortoGraphy/prism-download-manager/issues/233)).
+* **macOS**: closing a download's window or the mini window no longer crashes Fusely ([#233](https://github.com/FortoGraphy/prism-download-manager/issues/233)).
 * **Windows**: the extension folder shown for installing it by hand (Settings → Browser
   integration) no longer starts with `\\?\`, which browsers' folder pickers refuse. Thanks to
   syumari ([PR #228](https://github.com/FortoGraphy/prism-download-manager/pull/228)).
@@ -73,10 +73,10 @@ and video downloads.
   stay counted, and *Clear statistics* starts it again from zero. Downloads finished before
   this version count too, as far as the list goes back.
 * **Interface size** ([#86](https://github.com/FortoGraphy/prism-download-manager/issues/86)). Settings → Appearance → *Interface size* makes
-  every Prism window bigger or smaller, from 80 % to 200 %, apart from the system's display
+  every Fusely window bigger or smaller, from 80 % to 200 %, apart from the system's display
   scaling. Ctrl+plus, Ctrl+minus and Ctrl+0 do it from any window.
 * **Download again.** Right-click any download, or several → *Download again* starts it over
-  from the beginning. When a finished file is still on disk, Prism asks first: the new one
+  from the beginning. When a finished file is still on disk, Fusely asks first: the new one
   replaces it.
 * **File missing, quieter** ([#225](https://github.com/FortoGraphy/prism-download-manager/issues/225)). It's a small word in front of the site
   under the file's name now, and a dot on the file's icon in compact rows; the status stays
@@ -92,7 +92,7 @@ and video downloads.
 ## What's new in 1.2.15
 
 * **File missing** ([#225](https://github.com/FortoGraphy/prism-download-manager/issues/225)). A finished download whose file was moved, renamed or deleted
-  outside Prism shows *File missing* in the list instead of looking finished. A folder that's
+  outside Fusely shows *File missing* in the list instead of looking finished. A folder that's
   away (an unplugged drive) doesn't count.
 * **Already in your list** ([#221](https://github.com/FortoGraphy/prism-download-manager/issues/221)). When the address of a new download is already in the list,
   the download window says so, with a way to its file or its details.
@@ -108,9 +108,9 @@ and video downloads.
 * **Source page** ([#224](https://github.com/FortoGraphy/prism-download-manager/issues/224)). The details show the page a download came from.
 * **Quick proxy switch** ([discussion #222](https://github.com/FortoGraphy/prism-download-manager/discussions/222)). Once a proxy is set up, the status bar switches
   between no proxy, the system's and yours.
-* **Thorium** ([#219](https://github.com/FortoGraphy/prism-download-manager/issues/219)). Prism connects the browser extension in Thorium too.
+* **Thorium** ([#219](https://github.com/FortoGraphy/prism-download-manager/issues/219)). Fusely connects the browser extension in Thorium too.
 * **Fixes.** The progress window no longer opens maximized after it was maximized once
-  ([#224](https://github.com/FortoGraphy/prism-download-manager/issues/224)). On a Mac, Prism comes back with its window after an update, also when it had
+  ([#224](https://github.com/FortoGraphy/prism-download-manager/issues/224)). On a Mac, Fusely comes back with its window after an update, also when it had
   started at login. *Keep in list* has its icon in the menu. Batch download shows category names
   in your language.
 * **Fuzz tests** for the HLS and DASH playlist readers, thanks to Illumye
@@ -123,14 +123,14 @@ and video downloads.
 * **Keep in list** ([#217](https://github.com/FortoGraphy/prism-download-manager/issues/217)). Right-click a download › *Keep in list*: *Remove completed*
   leaves it, and a small lock marks it in the list.
 * **Downloads that pick up again** ([discussion #213](https://github.com/FortoGraphy/prism-download-manager/discussions/213)). Settings → General → *Continue
-  downloads when Prism starts* starts again what was downloading or waiting in a queue when
-  Prism closed. *Open on* can open Prism on your unfinished downloads.
+  downloads when Fusely starts* starts again what was downloading or waiting in a queue when
+  Fusely closed. *Open on* can open Fusely on your unfinished downloads.
 * **No more overwritten videos** ([#108](https://github.com/FortoGraphy/prism-download-manager/issues/108)). Saving a video that's already in the folder asks
   whether to keep both or replace it, like other downloads; without asking, both are kept.
 * **Subtitles that aren't there** ([#108](https://github.com/FortoGraphy/prism-download-manager/issues/108)). When a video has no subtitles in the languages you
   asked for, the video window says so and lists the ones it has.
 * **A smaller button on videos** ([#215](https://github.com/FortoGraphy/prism-download-manager/issues/215)). The browser extension can show just a small round
-  Prism icon instead of the *Download* pill (Settings → Appearance → Button on videos, or the
+  Fusely icon instead of the *Download* pill (Settings → Appearance → Button on videos, or the
   extension's options). It needs the browser extension from this release or later.
 * **Release pages show their own changes** ([discussion #211](https://github.com/FortoGraphy/prism-download-manager/discussions/211)), so the files to download
   are no longer below every earlier version's notes.
@@ -150,13 +150,13 @@ and video downloads.
 * **Subtitles your player reads** ([#108](https://github.com/FortoGraphy/prism-download-manager/issues/108)). Saved subtitles are SRT by default, which KMPlayer
   and almost every player reads; *Original* keeps the site's format (usually WebVTT). The video
   window has a **Subtitle files** row, so one video can keep its subtitles without changing
-  Settings. A video's work folder no longer stays behind when Prism finished it with yt-dlp.
+  Settings. A video's work folder no longer stays behind when Fusely finished it with yt-dlp.
 * **Shortcuts on every keyboard layout** ([#200](https://github.com/FortoGraphy/prism-download-manager/issues/200)). Ctrl+K, Ctrl+A, Ctrl+N and the others work
   on Russian, Belarusian, Ukrainian, Armenian and other non-Latin layouts.
 * **Downloads from Microsoft no longer stop as changed** ([#201](https://github.com/FortoGraphy/prism-download-manager/issues/201)). Microsoft's servers hand
   out the .NET installers from two uploads with their own ETags. When both carry the same
-  checksum of the whole file, Prism now goes on.
-* **Big downloads resume on Linux** ([#207](https://github.com/FortoGraphy/prism-download-manager/issues/207)). Prism reserves a file's space when the download
+  checksum of the whole file, Fusely now goes on.
+* **Big downloads resume on Linux** ([#207](https://github.com/FortoGraphy/prism-download-manager/issues/207)). Fusely reserves a file's space when the download
   starts; resuming asked for the missing part's space again, so a half-done 200 GB download
   stopped with "not enough disk space".
 * **Category and queue names are translated** in the list's title, the Category column and the
@@ -173,12 +173,12 @@ and video downloads.
   download list fits the window: narrow columns give way instead of the list sliding sideways
   under a touchpad.
 * **Downloads from itch.io no longer stop partway** ([#199](https://github.com/FortoGraphy/prism-download-manager/issues/199)). Its links expire a minute
-  after the click, and every connection Prism opened later was refused. A link like that is
+  after the click, and every connection Fusely opened later was refused. A link like that is
   now downloaded in one request, the way a browser does it.
-* **Magnet links open in Prism** ([#197](https://github.com/FortoGraphy/prism-download-manager/issues/197)): Windows lists Prism in "Select an app to open
+* **Magnet links open in Fusely** ([#197](https://github.com/FortoGraphy/prism-download-manager/issues/197)): Windows lists Fusely in "Select an app to open
   this 'magnet' link" and in Default apps.
 * **A broken yt-dlp from the system is replaced** ([#193](https://github.com/FortoGraphy/prism-download-manager/issues/193)). When the system's yt-dlp
-  doesn't run (Arch's package after a Python update), Prism installs its own copy instead of
+  doesn't run (Arch's package after a Python update), Fusely installs its own copy instead of
   failing on every video.
 * **Subtitles as files** ([#108](https://github.com/FortoGraphy/prism-download-manager/issues/108)): Settings → Video & streams → Save subtitles as files
   keeps them next to the video as `.srt` or `.vtt`.
@@ -189,12 +189,12 @@ and video downloads.
   LinkedIn, Threads, Hotstar, Netflix, Prime Video), and *Never capture on these sites* now
   covers the video button too. Thanks to BiparJoy for the report.
 * **More security fixes**, from reports by Illumye and Vemast:
-  * a small HLS or DASH playlist could make Prism take gigabytes of memory;
+  * a small HLS or DASH playlist could make Fusely take gigabytes of memory;
   * a stream's cookies and credentials no longer go to other sites its playlist points to, and
     a video page's cookies stay with that page's site;
-  * an imported settings file can't change the programs Prism runs (the virus scanner, yt-dlp,
+  * an imported settings file can't change the programs Fusely runs (the virus scanner, yt-dlp,
     ffmpeg);
-  * the browser helper makes sure it is talking to Prism before it passes anything on;
+  * the browser helper makes sure it is talking to Fusely before it passes anything on;
   * a torrent can't write or delete files outside its folder;
   * yt-dlp, ffmpeg and Deno are downloaded over HTTPS only;
   * the site grabber keeps to its limits after a redirect.
@@ -206,13 +206,13 @@ and video downloads.
 * **Sounds no longer play over each other** ([#190](https://github.com/FortoGraphy/prism-download-manager/issues/190)): picking one sound after another
   in Settings stops the previous one, and a sound file of your own plays up to 5 seconds.
 * **A video's qualities come up without waiting for ffmpeg**
-  ([#172](https://github.com/FortoGraphy/prism-download-manager/issues/172)). When Prism's ffmpeg download had broken off, the Download video window
+  ([#172](https://github.com/FortoGraphy/prism-download-manager/issues/172)). When Fusely's ffmpeg download had broken off, the Download video window
   waited for all of it again before it showed the qualities, which don't need ffmpeg. When the
   window does wait for a tool, it now says which one and how far along it is.
 * **Extract here** ([#56](https://github.com/FortoGraphy/prism-download-manager/issues/56)): the Download complete window of a ZIP file extracts it into
   a new folder next to it and opens it.
 * **Icons for categories** ([#188](https://github.com/FortoGraphy/prism-download-manager/issues/188)): pick one when you add or edit a category.
-* **A progress window only while Prism's window is closed**
+* **A progress window only while Fusely's window is closed**
   ([#108](https://github.com/FortoGraphy/prism-download-manager/issues/108)): Settings → General → Only while the main window is closed, under Open a
   progress window for new downloads.
 * Kani proofs of the video index decoders and the segment table, run weekly. Thanks to Illumye
@@ -220,8 +220,8 @@ and video downloads.
 
 ## What's new in 1.2.10
 
-* **Prism no longer grows in memory while you browse videos**
-  ([#186](https://github.com/FortoGraphy/prism-download-manager/issues/186)). Resting the pointer on a video makes Prism read its qualities, and Prism
+* **Fusely no longer grows in memory while you browse videos**
+  ([#186](https://github.com/FortoGraphy/prism-download-manager/issues/186)). Resting the pointer on a video makes Fusely read its qualities, and Fusely
   kept every answer it got: up to a few MB a video, for as long as it ran. It now keeps only
   the last few.
 * **The window buttons stay in reach**
@@ -255,7 +255,7 @@ and video downloads.
 * **Torrents show where their data comes from**
   ([#176](https://github.com/FortoGraphy/prism-download-manager/issues/176)). The details window
   and the pane below the list now show which pieces of a torrent are in, and the peers it
-  downloads from, each with its speed. A torrent always came from many peers at once; Prism
+  downloads from, each with its speed. A torrent always came from many peers at once; Fusely
   showed an empty file map and no connections instead.
 * **Extra trackers for torrents**
   ([#175](https://github.com/FortoGraphy/prism-download-manager/issues/175)): Settings →
@@ -267,14 +267,14 @@ and video downloads.
 * **The window keeps its colours after the computer wakes up**
   ([#174](https://github.com/FortoGraphy/prism-download-manager/issues/174)). On Windows, the
   background behind the sidebar could switch to the system's light or dark mode instead of
-  Prism's theme.
+  Fusely's theme.
 * **Browsers installed as snaps**
   ([#170](https://github.com/FortoGraphy/prism-download-manager/issues/170)): Brave, Chromium,
-  Opera and Vivaldi from the Snap Store can't reach Prism. Settings → Browser integration now
+  Opera and Vivaldi from the Snap Store can't reach Fusely. Settings → Browser integration now
   says so, and which package to install instead, rather than calling them not installed.
   Flatpak browsers get the same note.
 * **Brazilian Portuguese**, thanks to AstralunaProject (PR #178)!
-* **On macOS, Prism uses the Mac's words and keys**: Show in Finder, Get Info, the menu bar and
+* **On macOS, Fusely uses the Mac's words and keys**: Show in Finder, Get Info, the menu bar and
   ⌘ shortcuts, with ⌘⌫ to delete and ⌘I for the info. Thanks to katsi14 (PR #161)!
 * A video index with offsets past the end of what a file can hold is now refused (PR #166), and
   SECURITY.md explains how to verify a download (PR #165). Thanks to Illumye!
@@ -283,12 +283,12 @@ and video downloads.
 
 * **Security: a site's cookies and password stay with that site**
   ([GHSA-gxhj-w822-gjmv](https://github.com/FortoGraphy/prism-download-manager/security/advisories/GHSA-gxhj-w822-gjmv)).
-  When a server passed a download on to another server, such as a CDN, Prism's further
+  When a server passed a download on to another server, such as a CDN, Fusely's further
   connections to that server still carried the site's cookies and the user name and password
   you gave it. Now only the site itself gets them. Also fixed: the browser extension no longer
   fills in cookies of normal windows for a download from a private window, a Hugging Face token
   is sent only over https, FTP addresses with line breaks are refused, and a broken MP4 file can
-  no longer crash Prism while it reads a video's index. Thanks to Vemast for the report and the
+  no longer crash Fusely while it reads a video's index. Thanks to Vemast for the report and the
   fixes!
 * **Hundreds of finished downloads no longer flood the desktop**
   ([#153](https://github.com/FortoGraphy/prism-download-manager/issues/153)): at most three
@@ -306,13 +306,13 @@ and video downloads.
 
 ## What's new in 1.2.7
 
-* **Security: only Prism's own extension can talk to Prism**
+* **Security: only Fusely's own extension can talk to Fusely**
   ([GHSA-v59w-jfj8-7pf6](https://github.com/FortoGraphy/prism-download-manager/security/advisories/GHSA-v59w-jfj8-7pf6)).
-  The browser helper also let in a Firefox extension with the ID Prism's extension used before
+  The browser helper also let in a Firefox extension with the ID Fusely's extension used before
   1.1.6, an ID that belongs to someone else on Firefox Add-ons; the `.deb` and `.rpm` packages
-  allowed only that ID. Now only Prism's extensions are let in, and the helper turns away
+  allowed only that ID. Now only Fusely's extensions are let in, and the helper turns away
   anyone else even when an old manifest is still around. The helper also no longer tells the
-  extension where Prism keeps its data (the path holds your account name). If you added the
+  extension where Fusely keeps its data (the path holds your account name). If you added the
   Firefox extension by hand before 1.1.6, install it from
   [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/prism-download-manager/) instead.
   Thanks to Illumye for the careful report!
@@ -328,10 +328,10 @@ and video downloads.
 * **Make smaller works again with videos that have sound**
   ([#128](https://github.com/FortoGraphy/prism-download-manager/issues/128)) on recent ffmpeg
   builds. Thanks to burhanbty (PR #133)!
-* **The browser and Prism no longer both download the same file**
+* **The browser and Fusely no longer both download the same file**
   ([#130](https://github.com/FortoGraphy/prism-download-manager/issues/130),
   [#98](https://github.com/FortoGraphy/prism-download-manager/issues/98)). The extension now waits
-  long enough for Prism to start, and Prism opens no dialog for a download the browser has
+  long enough for Fusely to start, and Fusely opens no dialog for a download the browser has
   already taken over.
 * **File types you didn't pick stay in the browser**
   ([#137](https://github.com/FortoGraphy/prism-download-manager/issues/137)): a server's generic
@@ -345,7 +345,7 @@ and video downloads.
   small windows, and no longer appears over videos a page keeps hidden
   ([#66](https://github.com/FortoGraphy/prism-download-manager/issues/66)). Thanks to YosuaPWH
   (PR #103)!
-* **Brave Beta, Dev and Nightly, and Brave Origin's channels** find Prism
+* **Brave Beta, Dev and Nightly, and Brave Origin's channels** find Fusely
   ([#132](https://github.com/FortoGraphy/prism-download-manager/issues/132)). Thanks to
   HousseinTlili (PR #139)!
 * **Add URL and Download Links no longer stay above every window**
@@ -364,10 +364,10 @@ and video downloads.
   Download complete window and drop it into a chat, an e-mail or a folder (Windows and macOS).
   Thanks to ibtkir (PR #95)!
 * **Hide the tray icon** in Settings → General or from the tray menu. The window then has a Quit
-  button, and starting Prism again brings the window back. Thanks to karayelxyz (PR #60)!
+  button, and starting Fusely again brings the window back. Thanks to karayelxyz (PR #60)!
 * **Windows: the browser extension connects on every computer**
-  ([#111](https://github.com/FortoGraphy/prism-download-manager/issues/111)). Prism's browser
-  helper needed the Visual C++ Redistributable, and without it the extension said "Prism isn't
+  ([#111](https://github.com/FortoGraphy/prism-download-manager/issues/111)). Fusely's browser
+  helper needed the Visual C++ Redistributable, and without it the extension said "Fusely isn't
   reachable". Thanks to Googlezpay for spotting it, and to alensoji2005 for the detailed report!
 * **Windows: the tray icon can be seen on a light taskbar**
   ([#118](https://github.com/FortoGraphy/prism-download-manager/issues/118)), and it follows a
@@ -392,11 +392,11 @@ and video downloads.
   errors now stop at once. Thanks to FarrelF for the precise report!
 * **Finished torrents let go of their files**
   ([#82](https://github.com/FortoGraphy/prism-download-manager/issues/82)). A finished torrent's
-  files stayed open in Prism, so they couldn't be deleted, and a deleted file came back at the
+  files stayed open in Fusely, so they couldn't be deleted, and a deleted file came back at the
   next start. Torrents finished with an older version are cleaned up too.
 * **Encrypted HLS videos are put together**
   ([#80](https://github.com/FortoGraphy/prism-download-manager/issues/80)). Some AES-128
-  streams (Gaia, other Brightcove players) encrypt the very start of the video too; Prism now
+  streams (Gaia, other Brightcove players) encrypt the very start of the video too; Fusely now
   decrypts it, so the video no longer fails at 100 % with "moov atom not found". Thanks to
   superflyin for the analysis!
 * **Thai and other non-Latin file names stay readable**
@@ -419,7 +419,7 @@ and video downloads.
   ([#92](https://github.com/FortoGraphy/prism-download-manager/issues/92)) instead of in the
   middle of the screen.
 * **Waterfox** ([#51](https://github.com/FortoGraphy/prism-download-manager/issues/51)) works with
-  the browser extension, and **Chrome Beta, Dev and Canary** on macOS and Linux find Prism.
+  the browser extension, and **Chrome Beta, Dev and Canary** on macOS and Linux find Fusely.
   Thanks to vazw (PR #52) and rsmnarts (PR #90)!
 * A paused download whose link expired in the meantime says so and offers *Refresh address*,
   instead of an HTTP error. Thanks to BiparJoy (PR #39)!
@@ -428,19 +428,19 @@ and video downloads.
 
 ## What's new in 1.2.4
 
-* **Linux: Prism's window no longer stops updating when a download finishes**
+* **Linux: Fusely's window no longer stops updating when a download finishes**
   ([#41](https://github.com/FortoGraphy/prism-download-manager/issues/41)). Right when a download
   finished or failed, or a queue ended, the window could freeze until it was opened again. Those
-  are the moments Prism plays a sound, which WebKitGTK played inside every open window. On Linux
+  are the moments Fusely plays a sound, which WebKitGTK played inside every open window. On Linux
   the sounds now play once, through the system's own player (PipeWire, PulseAudio or ALSA).
 * **No more full disks when putting a video together**
   ([#49](https://github.com/FortoGraphy/prism-download-manager/issues/49)). Joining a video's
-  picture and sound needs about as much free space again as the downloaded streams. Prism now
+  picture and sound needs about as much free space again as the downloaded streams. Fusely now
   checks before it starts and says how much is needed, instead of filling the disk. The
   downloaded streams stay, so *Retry* after making room only puts them together.
 * **A system ffmpeg that doesn't run is replaced**
   ([#45](https://github.com/FortoGraphy/prism-download-manager/issues/45)). When the ffmpeg on
-  your system is missing or doesn't start, Prism downloads its own before a video download, so
+  your system is missing or doesn't start, Fusely downloads its own before a video download, so
   the video doesn't stop at the end with "ffmpeg not found".
 * The bottom corners of the download list are rounded like the rest of the window
   ([#47](https://github.com/FortoGraphy/prism-download-manager/issues/47)). Thanks to Eerye!
@@ -448,17 +448,17 @@ and video downloads.
 ## What's new in 1.2.3
 
 * **Simplified Chinese** ([#42](https://github.com/FortoGraphy/prism-download-manager/issues/42)).
-  Prism now speaks 简体中文: it follows your system's language, or pick it in Settings › General ›
+  Fusely now speaks 简体中文: it follows your system's language, or pick it in Settings › General ›
   Language. Thanks to jtyking for asking!
 * **AI models in Tools.** The Hugging Face downloader is now also in the sidebar's *Tools*, next
   to *Convert* and *Make smaller*.
-* **Prism's window on Linux**
+* **Fusely's window on Linux**
   ([#36](https://github.com/FortoGraphy/prism-download-manager/issues/36),
   [#41](https://github.com/FortoGraphy/prism-download-manager/issues/41),
   [#44](https://github.com/FortoGraphy/prism-download-manager/issues/44)): since 1.1.8 the window
   could stay empty (KDE Plasma with Intel graphics, Hyprland with AMD, also under XWayland), be
   drawn only in parts, or stop updating, so a finished download still showed as downloading until
-  the window was opened again. Prism no longer chooses WebKit's renderer: WebKitGTK picks it, as
+  the window was opened again. Fusely no longer chooses WebKit's renderer: WebKitGTK picks it, as
   in 1.1.7. `WEBKIT_DISABLE_DMABUF_RENDERER` set by you still applies. Thanks to sxdot,
   Reno-Sifana, nckrkllkc and HaixueNiyi for the screenshots, videos and the A/B test!
 * **A queue with nothing to download no longer runs its finishing action**
@@ -468,13 +468,13 @@ and video downloads.
 * **Videos with an old yt-dlp on Linux**
   ([#43](https://github.com/FortoGraphy/prism-download-manager/issues/43)). With a
   distribution's yt-dlp installed, every video stopped with "no such option: --js-runtimes".
-  Prism now downloads its own current yt-dlp in that case (YouTube needs it), and without a
+  Fusely now downloads its own current yt-dlp in that case (YouTube needs it), and without a
   connection leaves that option out so other sites still work.
 
 ## What's new in 1.2.2
 
 * **Parts of videos download much faster.** *Only a part* had ffmpeg fetch the part over a single
-  connection, which YouTube slows down. Prism now reads the index at the start of the video,
+  connection, which YouTube slows down. Fusely now reads the index at the start of the video,
   downloads only the pieces around the part over several connections, and cuts it out on the
   exact frame. A minute of 1080p60 takes about 10 seconds instead of 25–30, and the difference
   grows with 4K and slower connections. A video without such an index (some sites) is cut the
@@ -490,7 +490,7 @@ and video downloads.
 ## What's new in 1.2.1
 
 * **The Download button next to a video opens the Download video window.** A quality picked in
-  the browser's menu (or with right-click › Download with Prism on a video) now opens Prism's
+  the browser's menu (or with right-click › Download with Fusely on a video) now opens Fusely's
   *Download video* window with that quality picked, so *Only a part*, the folder and the other
   options are there too. Before, it went to the plain *Download file* window. The window uses the
   browser tab's session, so age-restricted and members' videos work as before. With *Show the
@@ -504,13 +504,13 @@ and video downloads.
     PNG, WebP, MP4, WebM, GIF for short clips, or just the sound of a video as MP3. Several files
     at once can also be packed into a ZIP.
   * **Make smaller** pictures, music and videos to fit Discord (20 MB), e-mail (25 MB), WhatsApp
-    (16 MB) or a size you choose. Before it starts, Prism shows the resulting size, resolution and
+    (16 MB) or a size you choose. Before it starts, Fusely shows the resulting size, resolution and
     quality, and says so when a file is too long to look good at that size. The result is checked
     and made again smaller if it came out too big.
-  * The new file is saved next to the original, which stays as it is. Prism uses its own ffmpeg
+  * The new file is saved next to the original, which stays as it is. Fusely uses its own ffmpeg
     (downloaded on first use, like for videos).
 * **Just a part of a video.** In the *Download video* window, choose *Only a part* and pick the
-  start and end with the two handles or by typing the times, or click a chapter. Prism downloads
+  start and end with the two handles or by typing the times, or click a chapter. Fusely downloads
   only that part, cut exactly, as a video or as MP3.
 * **What's inside a ZIP.** The *Download file* window shows the folders and files in a ZIP before
   you download it, reading only a few kilobytes from its end. One file can be downloaded on its
@@ -520,11 +520,11 @@ and video downloads.
   finished while the window was open could still look like it was downloading until the window was
   opened again. Thanks to nckrkllkc for the report!
 * The sidebar fades out at its bottom edge when there's more below (Grabber, Trash).
-* Cancelling a download and deleting its file is quicker: Prism no longer writes the file to disk
+* Cancelling a download and deleting its file is quicker: Fusely no longer writes the file to disk
   first.
 * The Chrome Web Store extension (1.1.0) keeps working as it is; nothing to update there.
 
-### Prism 1.1.8
+### Fusely 1.1.8
 
 * Lists of links open once ([#37](https://github.com/FortoGraphy/prism-download-manager/issues/37)),
   Linux: WebKit's previous renderer against empty windows on KDE Plasma and memory given back after
@@ -532,14 +532,14 @@ and video downloads.
   [#40](https://github.com/FortoGraphy/prism-download-manager/issues/40)), and *Hide the Dock icon*
   on the Mac ([#34](https://github.com/FortoGraphy/prism-download-manager/issues/34)).
 
-### Prism 1.1.7
+### Fusely 1.1.7
 
 * AI models from Hugging Face ([#29](https://github.com/FortoGraphy/prism-download-manager/issues/29)),
   Turkish ([#31](https://github.com/FortoGraphy/prism-download-manager/issues/31)), Linux windows
   shown on creation ([#30](https://github.com/FortoGraphy/prism-download-manager/issues/30)), and a
   window background that matches the theme.
 
-### Prism 1.1.6
+### Fusely 1.1.6
 
 * The light theme is fully light on Windows
   ([#21](https://github.com/FortoGraphy/prism-download-manager/issues/21)); Brave Origin connects on
@@ -547,40 +547,40 @@ and video downloads.
   YouTube while signed in ([#23](https://github.com/FortoGraphy/prism-download-manager/pull/23)); the
   Firefox Add-ons ID.
 
-### Prism 1.1.5
+### Fusely 1.1.5
 
 * Links to .torrent files open *Add torrent* instead of failing
   ([#20](https://github.com/FortoGraphy/prism-download-manager/issues/20)).
 
-### Prism 1.1.4
+### Fusely 1.1.4
 
 * The window opens again on Linux
   ([#18](https://github.com/FortoGraphy/prism-download-manager/issues/18)).
 * Lighter in the tray ([#11](https://github.com/FortoGraphy/prism-download-manager/issues/11)):
-  after a minute there, Prism closes its window to free the web view's memory.
-* Compact view (Settings › Appearance); magnet links and .torrent files open in Prism on Linux;
-  with *Close button hides to the tray* off, the close button quits Prism.
+  after a minute there, Fusely closes its window to free the web view's memory.
+* Compact view (Settings › Appearance); magnet links and .torrent files open in Fusely on Linux;
+  with *Close button hides to the tray* off, the close button quits Fusely.
 
-### Prism 1.1.3
+### Fusely 1.1.3
 
 * Downloads from sites with a robot check (like softpedia.com) are left to the browser
   ([#14](https://github.com/FortoGraphy/prism-download-manager/issues/14)), and an error page is
   never saved as your file.
 * *Remove downloads whose files were deleted* (Settings › General, off by default).
 
-### Prism 1.1.2
+### Fusely 1.1.2
 
 * Arabic (the whole window mirrored right to left) and Indonesian: 8 languages now.
 * Copied links without popups: turn off *Ask before adding copied links* in Settings › General.
 * A fuller torrent window (category, queue, free space) and *Delete with files* asking once.
 
-### Prism 1.1.1
+### Fusely 1.1.1
 
-* Czech, German, Spanish, French and Italian, besides English; Prism follows your system's
+* Czech, German, Spanish, French and Italian, besides English; Fusely follows your system's
   language (Settings › General › Language).
 * The portable version finds the browser extension again
   ([#12](https://github.com/FortoGraphy/prism-download-manager/issues/12)); torrents with several
-  files get their own folder; Start minimized and starting with the computer keep Prism in the
+  files get their own folder; Start minimized and starting with the computer keep Fusely in the
   tray; Zen and Firefox with new profiles connect on Linux; the rpm works with RPM Fusion's ffmpeg
   ([#10](https://github.com/FortoGraphy/prism-download-manager/issues/10)).
 
@@ -588,15 +588,15 @@ and video downloads.
 
 | Your system | File |
 |---|---|
-| Windows 10 / 11 | `Prism_1.1.7_x64-setup.exe` (recommended) · `Prism_1.1.7_x64_en-US.msi` (all users) · `Prism-1.1.7-windows-x64-portable.zip` |
-| macOS — Apple Silicon | `Prism_1.1.7_aarch64.dmg` |
-| macOS — Intel | `Prism_1.1.7_x64.dmg` |
-| Ubuntu / Debian / Mint | `Prism_1.1.7_amd64.deb` |
-| Fedora / openSUSE | `Prism-1.1.7-1.x86_64.rpm` |
-| Any Linux | `Prism_1.1.7_amd64.AppImage` |
+| Windows 10 / 11 | `Fusely_1.1.7_x64-setup.exe` (recommended) · `Fusely_1.1.7_x64_en-US.msi` (all users) · `Fusely-1.1.7-windows-x64-portable.zip` |
+| macOS — Apple Silicon | `Fusely_1.1.7_aarch64.dmg` |
+| macOS — Intel | `Fusely_1.1.7_x64.dmg` |
+| Ubuntu / Debian / Mint | `Fusely_1.1.7_amd64.deb` |
+| Fedora / openSUSE | `Fusely-1.1.7-1.x86_64.rpm` |
+| Any Linux | `Fusely_1.1.7_amd64.AppImage` |
 | Browser extension | [Chrome Web Store](https://chromewebstore.google.com/detail/prism-download-manager/mmcdeiglkbfbicdjboocmhehodogilfl) (Chrome, Edge, Brave, Opera, Vivaldi) · `prism-firefox.zip` (Firefox) |
 
-Step-by-step guides: [installing Prism](https://github.com/FortoGraphy/prism-download-manager/blob/main/docs/guide/installation.md) ·
+Step-by-step guides: [installing Fusely](https://github.com/FortoGraphy/prism-download-manager/blob/main/docs/guide/installation.md) ·
 [installing the browser extension](https://github.com/FortoGraphy/prism-download-manager/blob/main/docs/guide/browser-extension.md).
 Verify downloads with `SHA256SUMS.txt`.
 
@@ -605,9 +605,9 @@ Verify downloads with `SHA256SUMS.txt`.
 * **Multi-connection engine** written in Rust: up to 32 connections per file, dynamic
   segmentation (a freed connection splits the largest remaining range), automatic
   detection of server connection limits, writes straight into the final file.
-* **Resume that survives crashes**: pause, quit, lose power — Prism continues where it
+* **Resume that survives crashes**: pause, quit, lose power — Fusely continues where it
   stopped and validates the file against the server.
-* **Browser integration**: click a download link and Prism takes over. A *Download video*
+* **Browser integration**: click a download link and Fusely takes over. A *Download video*
   button over video players, a popup listing every stream on the page, right-click menus.
 * **Video and audio**: YouTube and every site yt-dlp supports. Choose **MP4 + quality** (up
   to 8K/HDR) or **MP3 only**. Subtitles, chapters, thumbnails, SponsorBlock.
@@ -622,13 +622,13 @@ Verify downloads with `SHA256SUMS.txt`.
 
 * The installers are **not code-signed** (signing certificates are paid):
   * Windows SmartScreen: click **More info → Run anyway**.
-  * macOS: run `xattr -dr com.apple.quarantine /Applications/Prism.app` once (or System
+  * macOS: run `xattr -dr com.apple.quarantine /Applications/Fusely.app` once (or System
     Settings → Privacy & Security → **Open Anyway**). In-app updates don't need this again.
-* Firefox: Prism isn't in Firefox Add-ons yet. Its extension is loaded by hand, and Firefox
+* Firefox: Fusely isn't in Firefox Add-ons yet. Its extension is loaded by hand, and Firefox
   keeps unsigned add-ons only until restart, except in Developer Edition / Nightly / ESR.
 * macOS builds are produced by CI and tested there; feedback from real Macs is very welcome.
 * Flatpak browsers on Linux can't talk to native apps (a browser sandbox limitation) — use
   the deb/rpm version of your browser.
 
 Found a bug? [Open an issue](https://github.com/FortoGraphy/prism-download-manager/issues/new/choose).
-Like Prism? A ⭐ helps a lot.
+Like Fusely? A ⭐ helps a lot.
