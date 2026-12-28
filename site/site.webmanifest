@@ -1,6 +1,6 @@
 {
-  "name": "Prism Download Manager",
-  "short_name": "Prism",
+  "name": "Fusely Download Manager",
+  "short_name": "Fusely",
   "description": "The fast, beautiful, open-source download manager.",
   "start_url": "./",
   "scope": "./",

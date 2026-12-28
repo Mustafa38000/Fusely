@@ -1,4 +1,4 @@
-/* Prism website — vanilla JS, no dependencies.
+/* Fusely website — vanilla JS, no dependencies.
    Theme · nav · OS detection + latest-release links · GitHub stars · engine demo ·
    reveal-on-scroll · tabs · copy buttons · film facade · hero video slot · accents. */
 (function () {
@@ -174,12 +174,12 @@
   // Direct links used until (or if) the GitHub API answers — clicking always downloads.
   var FALLBACK_DL = "https://github.com/FortoGraphy/prism-download-manager/releases/download/v1.3.0/";
   var FALLBACK_FILES = {
-    "win-setup": "Prism_1.3.0_x64-setup.exe",
-    "mac-arm": "Prism_1.3.0_aarch64.dmg",
-    "mac-x64": "Prism_1.3.0_x64.dmg",
-    "deb": "Prism_1.3.0_amd64.deb",
-    "rpm": "Prism-1.3.0-1.x86_64.rpm",
-    "appimage": "Prism_1.3.0_amd64.AppImage"
+    "win-setup": "Fusely_1.3.0_x64-setup.exe",
+    "mac-arm": "Fusely_1.3.0_aarch64.dmg",
+    "mac-x64": "Fusely_1.3.0_x64.dmg",
+    "deb": "Fusely_1.3.0_amd64.deb",
+    "rpm": "Fusely-1.3.0-1.x86_64.rpm",
+    "appimage": "Fusely_1.3.0_amd64.AppImage"
   };
 
   var ASSETS = {
@@ -220,7 +220,7 @@
     $$("[data-dl-primary]").forEach(function (a) {
       var label = a.querySelector("[data-dl-label]");
       if (!c) {
-        label.textContent = (plat.os === "ios" || plat.os === "android") ? "Get Prism for desktop" : "Download Prism";
+        label.textContent = (plat.os === "ios" || plat.os === "android") ? "Get Fusely for desktop" : "Download Fusely";
         a.setAttribute("href", "#download");
         return;
       }
@@ -237,7 +237,7 @@
       parts.push(c.what);
       if (asset) parts.push(fmtSize(asset.size));
     } else if (plat.os === "ios" || plat.os === "android") {
-      parts.push("Prism is a desktop app for Windows, macOS and Linux");
+      parts.push("Fusely is a desktop app for Windows, macOS and Linux");
     } else {
       parts.push("Windows · macOS · Linux — 64-bit");
     }
@@ -263,7 +263,7 @@
       var f = a.querySelector("[data-file]");
       if (f) f.textContent = asset.name + " · " + fmtSize(asset.size);
     });
-    if (release.tag_name) $$("[data-version]").forEach(function (el) { el.textContent = "Prism " + release.tag_name.replace(/^v?/, "v"); });
+    if (release.tag_name) $$("[data-version]").forEach(function (el) { el.textContent = "Fusely " + release.tag_name.replace(/^v?/, "v"); });
   }
 
   function highlightPlatform() {
@@ -312,7 +312,7 @@
     if (typeof n !== "number") return;
     var txt = n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(n);
     $$("[data-stars]").forEach(function (el) { el.textContent = txt; el.hidden = false; });
-    $$("[data-gh-star]").forEach(function (a) { a.setAttribute("aria-label", "Star Prism on GitHub — " + n.toLocaleString("en") + " stars"); });
+    $$("[data-gh-star]").forEach(function (a) { a.setAttribute("aria-label", "Star Fusely on GitHub — " + n.toLocaleString("en") + " stars"); });
   }).catch(function () {});
 
   /* ------------------------------------------------------------------- tabs */
@@ -376,18 +376,18 @@
   var NEXT_KIND = { "win-setup": "win", "win-msi": "win", "win-zip": "winzip", "mac-arm": "mac", "mac-x64": "mac", "deb": "deb", "rpm": "rpm", "appimage": "appimage" };
   function nextSteps(kind, file) {
     var f = "<code>" + file + "</code>";
-    var guide = "Prism starts and <b>walks you through connecting your browser</b> &mdash; about a minute.";
+    var guide = "Fusely starts and <b>walks you through connecting your browser</b> &mdash; about a minute.";
     switch (kind) {
       case "win": return ["Open " + f + " from your Downloads.", "If Windows says <i>&ldquo;Windows protected your PC&rdquo;</i>, click <b>More info &rarr; Run anyway</b> (the installer isn&rsquo;t signed with a paid certificate).", guide];
       case "winzip": return ["Unzip " + f + " anywhere (a USB stick works).", "Run <code>prism.exe</code>. If SmartScreen appears: <b>More info &rarr; Run anyway</b>.", guide];
-      case "mac": return ["Open " + f + ", drag <b>Prism</b> into <b>Applications</b> and the <b>Browser Extension</b> folder into Documents.", "First start only: in Terminal run <code>xattr -dr com.apple.quarantine /Applications/Prism.app</code> (or System Settings &rarr; Privacy &amp; Security &rarr; <b>Open Anyway</b>).", guide];
-      case "deb": return ["Install it: <code>sudo apt install ./" + file + "</code>", "Start <b>Prism</b> from your applications menu.", guide];
-      case "rpm": return ["Install it: <code>sudo dnf install ./" + file + "</code>", "Start <b>Prism</b> from your applications menu.", guide];
+      case "mac": return ["Open " + f + ", drag <b>Fusely</b> into <b>Applications</b> and the <b>Browser Extension</b> folder into Documents.", "First start only: in Terminal run <code>xattr -dr com.apple.quarantine /Applications/Fusely.app</code> (or System Settings &rarr; Privacy &amp; Security &rarr; <b>Open Anyway</b>).", guide];
+      case "deb": return ["Install it: <code>sudo apt install ./" + file + "</code>", "Start <b>Fusely</b> from your applications menu.", guide];
+      case "rpm": return ["Install it: <code>sudo dnf install ./" + file + "</code>", "Start <b>Fusely</b> from your applications menu.", guide];
       default: return ["Make it executable: <code>chmod +x " + file + "</code>", "Run it: <code>./" + file + "</code>", guide];
     }
   }
   function showNext(kind, href) {
-    var file = decodeURIComponent((href.split("?")[0].split("/").pop() || "Prism"));
+    var file = decodeURIComponent((href.split("?")[0].split("/").pop() || "Fusely"));
     var old = $(".next-card");
     if (old) old.remove();
     var card = document.createElement("aside");
@@ -430,7 +430,7 @@
         // Privacy-enhanced embed, created only on click: nothing loads from YouTube before that.
         var f = document.createElement("iframe");
         f.src = "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1&rel=0&playsinline=1";
-        f.title = "Prism — the film";
+        f.title = "Fusely — the film";
         f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
         f.allowFullscreen = true;
         f.referrerPolicy = "strict-origin-when-cross-origin";
@@ -446,7 +446,7 @@
       v.playsInline = true;
       v.preload = "auto";
       if (img) v.poster = img.currentSrc || img.src;
-      v.setAttribute("aria-label", "Prism — promo film");
+      v.setAttribute("aria-label", "Fusely — promo film");
       var s = document.createElement("source");
       s.src = src;
       s.type = "video/mp4";
@@ -536,7 +536,7 @@
       later(30, function () { to(64, 1100); });
       later(1150, function () {
         plug.className = "mini-progress is-cut";
-        left.textContent = "Power cut at 64%"; right.textContent = "Prism closed";
+        left.textContent = "Power cut at 64%"; right.textContent = "Fusely closed";
       });
       later(2300, function () {
         plug.className = "mini-progress";

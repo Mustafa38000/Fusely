@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Live demo — Prism download manager</title>
-<meta name="description" content="Try Prism's real interface in your browser: add a link, open a download's details, pick a video quality, change the theme. The downloads are simulated; nothing leaves your browser.">
+<title>Live demo — Fusely download manager</title>
+<meta name="description" content="Try Fusely's real interface in your browser: add a link, open a download's details, pick a video quality, change the theme. The downloads are simulated; nothing leaves your browser.">
 <link rel="canonical" href="https://prismdl.site/demo/">
 <meta name="theme-color" content="#07080b" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Prism Download Manager">
-<meta property="og:title" content="Live demo — Prism download manager">
-<meta property="og:description" content="Try Prism's real interface in your browser. The downloads are simulated; nothing leaves your browser.">
+<meta property="og:site_name" content="Fusely Download Manager">
+<meta property="og:title" content="Live demo — Fusely download manager">
+<meta property="og:description" content="Try Fusely's real interface in your browser. The downloads are simulated; nothing leaves your browser.">
 <meta property="og:url" content="https://prismdl.site/demo/">
 <meta property="og:image" content="https://prismdl.site/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -127,9 +127,9 @@
 <!-- the site's nav, with Start over in place of Try it live -->
 <div class="nav-wrap">
   <nav class="nav" aria-label="Main">
-    <a class="brand" href="/" aria-label="Prism — home">
+    <a class="brand" href="/" aria-label="Fusely — home">
       <svg viewBox="0 0 64 64" aria-hidden="true" fill="none"><use href="#i-prism"/></svg>
-      Prism
+      Fusely
     </a>
     <ul class="nav-links" id="nav-links">
       <li><a href="/#features">Features</a></li>
@@ -153,7 +153,7 @@
         <svg class="i" aria-hidden="true"><use href="#i-retry"/></svg>
         <span class="demo-label">Start over</span>
       </button>
-      <a class="btn btn-glass btn-sm beam-btn" href="https://ko-fi.com/prismdownloadmanager" target="_blank" rel="noopener" title="Support Prism on Ko-fi">
+      <a class="btn btn-glass btn-sm beam-btn" href="https://ko-fi.com/prismdownloadmanager" target="_blank" rel="noopener" title="Support Fusely on Ko-fi">
         <svg class="i" aria-hidden="true"><use href="#i-beam"/></svg>
         <span class="beam-label">Buy me a beam</span>
       </a>
@@ -165,17 +165,17 @@
   </nav>
 </div>
 
-<main class="desk" id="desk" aria-label="Prism demo">
-  <div class="loading" id="loading">Starting Prism…</div>
+<main class="desk" id="desk" aria-label="Fusely demo">
+  <div class="loading" id="loading">Starting Fusely…</div>
   <div class="screen" id="screen"></div>
-  <p class="demo-note">The real Prism interface. Downloads are simulated: nothing is downloaded and nothing leaves your browser.</p>
+  <p class="demo-note">The real Fusely interface. Downloads are simulated: nothing is downloaded and nothing leaves your browser.</p>
 </main>
 
 <section class="small-note" aria-label="Demo on a small screen">
   <div>
-    <img src="/assets/img/main-dark-960.webp" width="960" height="600" alt="Prism's main window with a list of downloads.">
-    <p>The live demo is made for a computer screen, like Prism itself. Open this page on a laptop or desktop to click through the app.</p>
-    <a class="btn btn-glass" href="/">Back to Prism</a>
+    <img src="/assets/img/main-dark-960.webp" width="960" height="600" alt="Fusely's main window with a list of downloads.">
+    <p>The live demo is made for a computer screen, like Fusely itself. Open this page on a laptop or desktop to click through the app.</p>
+    <a class="btn btn-glass" href="/">Back to Fusely</a>
   </div>
 </section>
 
@@ -258,7 +258,7 @@
     var f = document.createElement("iframe");
     f.className = "win pending";
     f.dataset.kind = kind;
-    f.title = kind === "main" ? "Prism main window" : "Prism " + kind + " window";
+    f.title = kind === "main" ? "Fusely main window" : "Fusely " + kind + " window";
     f.style.width = w + "px";
     f.style.height = h + "px";
     f.style.left = x + "px";
