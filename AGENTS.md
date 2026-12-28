@@ -216,3 +216,19 @@ Do this for every new release, whoever made it — this AI or any other.
 - Do not say the app works if you only ran the browser demo with mock data.
 - Do not install the Setup, delete user files, or change data without asking.
 - Keep user settings and old version folders intact.
+
+## 10. Scan before upload (permanent rule)
+
+Nothing is uploaded to GitHub until a scan has run and is clean on both:
+
+1. The source code (the working tree, including all EXEs and binaries).
+2. The built setup file (`Fusely-<version>-x64-Setup.exe`).
+
+Steps before any `git push`, GitHub release, or asset upload:
+
+1. Run Windows Defender on the source tree folder (folder scan, `MpCmdRun -Scan -ScanType 3 -File <path> -DisableRemediation`) and confirm exit code 0 (no threats).
+2. Run Windows Defender on the release folder / setup file and confirm exit code 0.
+3. If any threat is found, do not upload. Remove or replace the flagged file first, rescan until clean, then upload.
+4. Record the scan result (date, scope, exit code) in `ROADMAP.md` for that version.
+
+This rule applies to every upload, by any agent or person. It is not optional.

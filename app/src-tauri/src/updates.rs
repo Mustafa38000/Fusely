@@ -234,7 +234,7 @@ async fn check_and_record(app: &AppHandle, automatic: bool) -> CmdResult<Option<
     } else {
         #[cfg(windows)]
         {
-            control_center_update().await?.map(|release| release.info())
+            github_update().await?.map(|release| release.info())
         }
         #[cfg(not(windows))]
         return Err("The Fusely release feed is not configured.".into());
@@ -258,90 +258,83 @@ async fn check_and_record(app: &AppHandle, automatic: bool) -> CmdResult<Option<
 }
 
 #[cfg(windows)]
-async fn control_center_update() -> CmdResult<Option<ControlCenterRelease>> {
-    use base64::{Engine, engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD}};
-    use ring::signature::{ED25519, UnparsedPublicKey};
-
-    const FEED: &str = "https://license.fusors.top/v3/updates/FUSELY/windows-amd64";
-    // The Control Center public lease/release verification key, shared with FUSORS POS.
-    const PUBLIC_KEY: &str = "ls1ZzjQABT0/DH4LYk3PkhlvVjt3WIZK+NMVopGLIAM=";
-    const MAX_MANIFEST: usize = 16 * 1024;
-
+async fn github_update() -> CmdResult<Option<GithubRelease>> {
     #[derive(Deserialize)]
-    struct Envelope { manifest: String, sig: String }
+    struct Asset {
+        name: String,
+        browser_download_url: String,
+        size: u64,
+        digest: Option<String>,
+    }
     #[derive(Deserialize)]
-    struct Manifest {
-        purpose: String,
-        v: u8,
-        product: String,
-        platform: String,
-        issued: u64,
-        update: Option<ControlCenterRelease>,
+    struct Release {
+        tag_name: String,
+        body: Option<String>,
+        assets: Vec<Asset>,
     }
 
+    const REPO: &str = "Mustafa38000/Fusely";
+    let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
-        .redirect(reqwest::redirect::Policy::none())
+        .user_agent("Fusely")
         .build().map_err(|e| e.to_string())?;
-    let mut response = client.get(FEED).send().await.map_err(|e| e.to_string())?;
+    let response = client.get(&url).send().await.map_err(|e| e.to_string())?;
     if response.status() == reqwest::StatusCode::NOT_FOUND {
-        return Err("Fusely is not registered on the Control Center release server.".into());
+        return Ok(None);
     }
     if !response.status().is_success() {
-        return Err(format!("Control Center returned HTTP {}.", response.status()));
+        return Err(format!("GitHub returned HTTP {}.", response.status()));
     }
-    let mut bytes = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
-        if bytes.len() + chunk.len() > MAX_MANIFEST {
-            return Err("Control Center returned an oversized release manifest.".into());
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    let envelope: Envelope = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
-    let payload = URL_SAFE_NO_PAD.decode(envelope.manifest).map_err(|e| e.to_string())?;
-    let signature = URL_SAFE_NO_PAD.decode(envelope.sig).map_err(|e| e.to_string())?;
-    let public = STANDARD.decode(PUBLIC_KEY).map_err(|e| e.to_string())?;
-    UnparsedPublicKey::new(&ED25519, public).verify(&payload, &signature)
-        .map_err(|_| "Control Center manifest signature did not verify".to_string())?;
-    let manifest: Manifest = serde_json::from_slice(&payload).map_err(|e| e.to_string())?;
-    let issued = manifest.issued / 1_000;
-    let current = now();
-    if manifest.purpose != "fusors-update" || manifest.v != 1 || manifest.product != "FUSELY"
-        || manifest.platform != "windows-amd64" || issued > current + 300
-        || current.saturating_sub(issued) > DAILY
-    {
-        return Err("The Control Center release manifest did not match this app.".into());
-    }
-    let Some(release) = manifest.update else { return Ok(None) };
-    if !matches!(release.kind.as_str(), "full" | "package") || release.bytes < 1024
-        || release.bytes > 2 * 1024 * 1024 * 1024 || release.sha256.len() != 64
-        || !release.sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    {
-        return Err("Invalid signed installer metadata.".into());
-    }
-    let latest = semver::Version::parse(&release.version).map_err(|e| e.to_string())?;
+    let release: Release = response.json().await.map_err(|e| e.to_string())?;
+    let version = release.tag_name.trim_start_matches('v').to_string();
+    let latest = semver::Version::parse(&version).map_err(|e| e.to_string())?;
     let installed = semver::Version::parse(prism_core::APP_VERSION).map_err(|e| e.to_string())?;
-    Ok((latest > installed).then_some(release))
+    if !(latest > installed) {
+        return Ok(None);
+    }
+    let asset = release.assets.iter().find(|a| {
+        a.name.ends_with("-x64-Setup.exe") || a.name.ends_with("Setup.exe")
+    }).ok_or("No installer asset found in the latest GitHub release.")?;
+    let sha256 = asset.digest.as_deref()
+        .and_then(|d| d.strip_prefix("sha256:"))
+        .map(|s| s.to_string())
+        .ok_or("The release asset has no SHA-256 digest.")?;
+    if sha256.len() != 64 || !sha256.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
+        return Err("Invalid SHA-256 digest on the release asset.".into());
+    }
+    if asset.size < 1024 || asset.size > 2 * 1024 * 1024 * 1024 {
+        return Err("Invalid installer size.".into());
+    }
+    Ok(Some(GithubRelease {
+        version,
+        url: asset.browser_download_url.clone(),
+        sha256,
+        bytes: asset.size,
+        kind: "full".into(),
+        notes: release.body.clone(),
+    }))
 }
 
 
 #[cfg(windows)]
 #[derive(Deserialize)]
-struct ControlCenterRelease {
+struct GithubRelease {
     version: String,
     url: String,
     sha256: String,
     bytes: u64,
     kind: String,
+    notes: Option<String>,
 }
 
 #[cfg(windows)]
-impl ControlCenterRelease {
+impl GithubRelease {
     fn info(&self) -> UpdateInfo {
         UpdateInfo {
             version: self.version.clone(),
             current: prism_core::APP_VERSION.into(),
-            notes: None,
+            notes: self.notes.clone(),
             can_install: is_inno_installation(),
         }
     }
@@ -355,7 +348,7 @@ fn is_inno_installation() -> bool {
 }
 
 #[cfg(windows)]
-async fn install_control_center_update(app: &AppHandle) -> CmdResult<()> {
+async fn install_github_update(app: &AppHandle) -> CmdResult<()> {
     use ring::digest::{Context, SHA256};
     use tokio::io::AsyncWriteExt;
 
@@ -364,17 +357,11 @@ async fn install_control_center_update(app: &AppHandle) -> CmdResult<()> {
     if !is_inno_installation() {
         return Err("This installation must be updated by hand.".into());
     }
-    let release = control_center_update().await?.ok_or("Fusely is up to date.")?;
-    let route = if release.kind == "package" { "packages" } else { "files" };
-    let installer_url = format!("https://license.fusors.top/v3/updates/{route}/{}", release.sha256);
-    if release.url != installer_url {
-        return Err("The signed installer URL does not match the release server.".into());
-    }
+    let release = github_update().await?.ok_or("Fusely is up to date.")?;
     let mut response = reqwest::Client::builder()
         .timeout(Duration::from_secs(20 * 60))
-        .redirect(reqwest::redirect::Policy::none())
         .build().map_err(|error| error.to_string())?
-        .get(installer_url).send().await.map_err(|error| error.to_string())?
+        .get(&release.url).send().await.map_err(|error| error.to_string())?
         .error_for_status().map_err(|error| error.to_string())?;
     if response.content_length().is_some_and(|bytes| bytes != release.bytes) {
         return Err("The installer size does not match the signed release.".into());
@@ -492,16 +479,11 @@ async fn download_in_background(app: &AppHandle, info: &UpdateInfo) -> CmdResult
 
     let core = app.state::<Core>();
     let dir = core.data_dir();
-    let Some(release) = control_center_update().await? else {
+    let Some(release) = github_update().await? else {
         return Ok(());
     };
     if release.version != info.version {
         return Ok(());
-    }
-    let route = if release.kind == "package" { "packages" } else { "files" };
-    let installer_url = format!("https://license.fusors.top/v3/updates/{route}/{}", release.sha256);
-    if release.url != installer_url {
-        return Err("The signed installer URL does not match the release server.".into());
     }
     let mut state = UpdateState {
         phase: "downloading".into(),
@@ -515,9 +497,8 @@ async fn download_in_background(app: &AppHandle, info: &UpdateInfo) -> CmdResult
 
     let response = reqwest::Client::builder()
         .timeout(Duration::from_secs(20 * 60))
-        .redirect(reqwest::redirect::Policy::none())
         .build().map_err(|e| e.to_string())?
-        .get(installer_url).send().await.map_err(|e| e.to_string())?
+        .get(&release.url).send().await.map_err(|e| e.to_string())?
         .error_for_status().map_err(|e| e.to_string())?;
     if response.content_length().is_some_and(|bytes| bytes != release.bytes) {
         return Err("The installer size does not match the signed release.".into());
@@ -616,7 +597,7 @@ pub async fn install_update(app: AppHandle) -> CmdResult<()> {
         .and_then(|config| config.get("endpoints"))
         .and_then(serde_json::Value::as_array).is_none_or(Vec::is_empty)
     {
-        return install_control_center_update(&app).await;
+        return install_github_update(&app).await;
     }
     if !can_self_update() {
         return Err("This installation is updated by your package manager or by hand.".into());
