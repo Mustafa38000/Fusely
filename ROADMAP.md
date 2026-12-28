@@ -5,14 +5,25 @@ comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/5.3.2` (version inside: `5.5.1`)
-- Current release: `Releases/5.5.1` (built 2026-12-27)
+- Current source: `Source Code/5.3.2` (version inside: `5.5.2`)
+- Current release: `Releases/5.5.2` (built 2026-12-28)
 - Status: 5.5.1. One Setup is built and hashed (16,897,064 B, no separate
   Update). The 5.5.1 Setup is not installed on this PC yet, so the smaller
   right-click menu, the fixed progress window, dragging the window with
   Settings open and the installed app's screens are not verified in the
   installed program. The WebView2 download path could not be run here,
   because this PC already has the runtime.
+
+## 5.5.2 — GitHub-based update checks
+
+Date: 2026-12-28. Folder: `Releases/5.5.2`. Source: `Source Code/5.3.2`.
+
+- Update checks now read the latest GitHub release instead of the Control Center
+  license server. The unused `kind` field was removed from `GithubRelease`.
+- Scan before upload (per AGENTS.md section 10): source tree and
+  `Releases/5.5.2` both scanned with Windows Defender, exit code 0, no threats.
+- Commit 16188eb pushed to origin/master. GitHub release v5.5.2 created with
+  all three assets.
 
 ## 5.5.1 — smaller list menu, fixed progress window, updater texts
 
