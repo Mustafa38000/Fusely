@@ -72,22 +72,27 @@ fn without_page_cookies(
     })
 }
 
-/// The options for a retry after YouTube's sign-in check (a bot check): read the cookies of the
-/// browser the extension is in. Only when the user set no browser under "Cookies from browser".
-fn with_browser_cookies(
+/// Browsers whose cookies to try after YouTube's sign-in check when the extension has not
+/// reported its browser yet (for example right after a fresh install). Firefox comes first: its
+/// cookie database is readable while the browser runs, while Chromium browsers on Windows lock
+/// and encrypt theirs.
+const FALLBACK_BROWSERS: &[&str] = &["firefox", "chrome", "edge", "brave"];
+
+/// The browsers to try after YouTube's sign-in check (a bot check): the one the extension last
+/// reported, else the common browsers. Empty when the user set a browser under "Cookies from
+/// browser" (it was already used) or the error is not the sign-in check.
+fn browser_cookie_candidates(
     opts: &VideoOptions,
     err: &VideoError,
     browser: Option<String>,
-) -> Option<VideoOptions> {
+) -> Vec<String> {
     if opts.cookies_from_browser.is_some() || !err.is_youtube_bot_check() {
-        return None;
+        return Vec::new();
     }
-    let browser = browser?;
-    tracing::warn!("{err}; trying again with the cookies of {browser}");
-    Some(VideoOptions {
-        cookies_from_browser: Some(browser),
-        ..opts.clone()
-    })
+    match browser.filter(|b| !b.trim().is_empty()) {
+        Some(b) => vec![b],
+        None => FALLBACK_BROWSERS.iter().map(|b| b.to_string()).collect(),
+    }
 }
 
 struct Inner {
@@ -459,8 +464,23 @@ impl VideoService {
         ctx: &RequestContext,
         err: &VideoError,
     ) -> Option<Result<Probe>> {
-        let retry = with_browser_cookies(&self.options(), err, self.fallback_browser())?;
-        Some(self.probe_opts_with(url, ctx, &retry).await)
+        let candidates = browser_cookie_candidates(&self.options(), err, self.fallback_browser());
+        if candidates.is_empty() {
+            return None;
+        }
+        let mut last = None;
+        for browser in candidates {
+            tracing::warn!("{err}; trying again with the cookies of {browser}");
+            let retry = VideoOptions {
+                cookies_from_browser: Some(browser),
+                ..self.options()
+            };
+            match self.probe_opts_with(url, ctx, &retry).await {
+                Ok(probe) => return Some(Ok(probe)),
+                Err(e) => last = Some(Err(e)),
+            }
+        }
+        last
     }
 
     async fn probe_opts(&self, url: &str, ctx: &RequestContext) -> Result<Probe> {
@@ -635,8 +655,26 @@ impl VideoService {
         cancel: CancellationToken,
         err: &VideoError,
     ) -> Option<Result<PathBuf>> {
-        let retry = with_browser_cookies(&self.options(), err, self.fallback_browser())?;
-        Some(self.run_ytdlp_opts_with(job, progress, cancel, &retry).await)
+        let candidates = browser_cookie_candidates(&self.options(), err, self.fallback_browser());
+        if candidates.is_empty() {
+            return None;
+        }
+        let mut last = None;
+        for browser in candidates {
+            tracing::warn!("{err}; trying again with the cookies of {browser}");
+            let retry = VideoOptions {
+                cookies_from_browser: Some(browser),
+                ..self.options()
+            };
+            match self
+                .run_ytdlp_opts_with(job, progress.clone(), cancel.clone(), &retry)
+                .await
+            {
+                Ok(path) => return Some(Ok(path)),
+                Err(e) => last = Some(Err(e)),
+            }
+        }
+        last
     }
 
     async fn run_ytdlp_opts(
@@ -804,18 +842,24 @@ mod tests {
             "[youtube] abc: Sign in to confirm you\u{2019}re not a bot. This helps protect our community.",
         );
         assert!(bot.is_youtube_bot_check());
-        let retry = with_browser_cookies(&opts, &bot, Some("firefox".into())).unwrap();
-        assert_eq!(retry.cookies_from_browser.as_deref(), Some("firefox"));
-        // A browser the user set wins; no browser or another error gives no retry.
+        assert_eq!(
+            browser_cookie_candidates(&opts, &bot, Some("firefox".into())),
+            vec!["firefox".to_string()]
+        );
+        // No browser from the extension: the common browsers are tried in turn.
+        assert_eq!(
+            browser_cookie_candidates(&opts, &bot, None),
+            FALLBACK_BROWSERS.iter().map(|b| b.to_string()).collect::<Vec<_>>()
+        );
+        // A browser the user set wins; another error gives no retry.
         let set = VideoOptions {
             cookies_from_browser: Some("chrome".into()),
             ..Default::default()
         };
-        assert!(with_browser_cookies(&set, &bot, Some("firefox".into())).is_none());
-        assert!(with_browser_cookies(&opts, &bot, None).is_none());
+        assert!(browser_cookie_candidates(&set, &bot, Some("firefox".into())).is_empty());
         assert!(
-            with_browser_cookies(&opts, &failed("Video unavailable"), Some("firefox".into()))
-                .is_none()
+            browser_cookie_candidates(&opts, &failed("Video unavailable"), Some("firefox".into()))
+                .is_empty()
         );
     }
 

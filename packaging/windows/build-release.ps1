@@ -1,10 +1,10 @@
 param(
-    [string]$Version = "5.5.2"
+    [string]$Version = "5.5.3"
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$sourceRoot = Split-Path -Parent $root
-$fuselyRoot = Split-Path -Parent $sourceRoot
+# `$root` is `Apps/Fusely/Source Code`; the release folder sits beside it.
+$fuselyRoot = Split-Path -Parent $root
 $releases = Join-Path $fuselyRoot "Releases"
 $out = Join-Path $releases $Version
 $numericVersion = ($Version -replace '-.*$', '')
@@ -52,6 +52,18 @@ Copy-Item -LiteralPath (Join-Path $root "THIRD_PARTY.md") $payload
 Copy-Item -Recurse -Force (Join-Path $root "extension\build\chromium") (Join-Path $payload "extension\chromium")
 Copy-Item -Recurse -Force (Join-Path $root "extension\build\firefox") (Join-Path $payload "extension\firefox")
 Copy-Item -LiteralPath (Join-Path $root "packaging\windows\README-extension.txt") (Join-Path $payload "README-extension.txt")
+# The video tools (yt-dlp, Deno, FFmpeg) ship in the Setup so a fresh install can download
+# videos at once. Staged from packaging\windows\tools when present, else from this PC's
+# already-downloaded tools folder.
+$toolsSrc = Join-Path $root "packaging\windows\tools"
+if (!(Test-Path -LiteralPath $toolsSrc)) { $toolsSrc = Join-Path $env:APPDATA "Fusely\tools" }
+if (Test-Path -LiteralPath $toolsSrc) {
+    $toolsDst = Join-Path $payload "tools"
+    New-Item -ItemType Directory -Force $toolsDst | Out-Null
+    Copy-Item -Path (Join-Path $toolsSrc "*") -Destination $toolsDst -Recurse -Force
+} else {
+    Write-Warning "No video tools to bundle (looked in $toolsSrc); the Setup will download them on first use."
+}
 
 New-Item -ItemType Directory -Force $out | Out-Null
 $iss = Join-Path $root "packaging\windows\fusely.iss"

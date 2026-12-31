@@ -1,18 +1,51 @@
 # Fusely roadmap
 
-Last updated: 2026-12-27. This file is the record of what Fusely has and what
+Last updated: 2026-12-31. This file is the record of what Fusely has and what
 comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/5.3.2` (version inside: `5.5.2`)
-- Current release: `Releases/5.5.2` (built 2026-12-28)
-- Status: 5.5.1. One Setup is built and hashed (16,897,064 B, no separate
-  Update). The 5.5.1 Setup is not installed on this PC yet, so the smaller
-  right-click menu, the fixed progress window, dragging the window with
-  Settings open and the installed app's screens are not verified in the
-  installed program. The WebView2 download path could not be run here,
-  because this PC already has the runtime.
+- Current source: `Source Code/` (version inside: `5.5.3`)
+- Current release: `Releases/5.5.3` (built 2026-12-31)
+- Status: 5.5.3. One Setup is built and hashed (164,668,033 B, no separate
+  Update). It bundles the video tools, so the Setup is about 148 MB larger
+  than 5.5.2. It is not installed on this PC yet, so the tool seeding on a
+  fresh install and the bundled tools in the installed app are not verified.
+
+## 5.5.3 — video tools bundled, YouTube sign-in retry
+
+Date: 2026-12-31. Folder: `Releases/5.5.3`. Source: `Source Code/`.
+
+Changed:
+- The Setup ships the video tools (yt-dlp, Deno, FFmpeg, FFprobe) in
+  `{app}\tools`. `prism_video::tools::seed_bundled_tools`, called from
+  `Core::start`, copies them into `%APPDATA%\Fusely\tools` on start when
+  missing (hard links when both folders are on one volume), so a fresh
+  install needs no download on the first video. Existing tools and archive
+  stamps are kept.
+- YouTube's "Sign in to confirm you're not a bot" check is retried with
+  browser cookies even when the extension has not reported its browser yet:
+  Firefox, Chrome, Edge and Brave are tried in turn
+  (`browser_cookie_candidates` in `prism-video/src/lib.rs`).
+- The Download video window now shows a short sentence for the bot check
+  instead of yt-dlp's raw cookie flags (`readable_probe_error`, applied by
+  `probe_video_for_window`).
+- `build-release.ps1` now writes to `Apps/Fusely/Releases` (it wrote to
+  `Apps/Releases` before) and stages the video tools from
+  `packaging/windows/tools`, else from `%APPDATA%\Fusely\tools`.
+- Fixed a stale ignored macOS test call (`install_martin_riedl` signature).
+- Version 5.5.3 in all four version files and `Cargo.lock`.
+
+Setup: `Fusely-5.5.3-x64-Setup.exe`, 164,668,033 B, SHA-256
+`3E54DF63D0B3F08F2D6A5B6436EF852993AF1D156B9176337AAF78D213EA20C0`.
+Extension zips: chromium `6559F6DBF13F328275432717B344453B98FCB82086B677590911E7DC503B3B01`
+(90,266 B), firefox `06F4DDEDBD12F1169AA83A112614459482FED51F9141F33AB280F294ED4F3F55`
+(89,991 B).
+
+Unverified: not installed on a fresh PC; the tool seeding and the bundled
+tools were not run in the installed app. Windows Defender scan of the source
+and Setup was not run for this version (do it before any upload, AGENTS
+section 9).
 
 ## 5.5.2 — GitHub-based update checks
 

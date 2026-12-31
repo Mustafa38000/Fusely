@@ -208,10 +208,26 @@ impl Core {
         }
 
         let engine = prism_engine::Engine::new(jobs::engine_config(&settings));
-        let video = prism_video::VideoService::new(
-            opts.data_dir.join("tools"),
-            jobs::video_options(&settings),
-        );
+        // A fresh install ships yt-dlp, Deno and FFmpeg in `tools` beside fusely.exe. Seed the
+        // data folder from them (hard links on one volume) so the first video needs no download.
+        let tools_dir = opts.data_dir.join("tools");
+        if let Some(dir) = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(Path::to_path_buf))
+        {
+            let bundled = std::env::var_os("FUSELY_BUNDLED_TOOLS")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| dir.join("tools"));
+            let target = tools_dir.clone();
+            let _ = tokio::task::spawn_blocking(move || {
+                if let Err(e) = prism_video::tools::seed_bundled_tools(&bundled, &target) {
+                    tracing::warn!("could not seed bundled tools: {e}");
+                }
+            })
+            .await;
+        }
+        let video =
+            prism_video::VideoService::new(tools_dir, jobs::video_options(&settings));
         let (outcome_tx, outcome_rx) = mpsc::unbounded_channel();
         let (events, _) = broadcast::channel(1024);
         let ext_seen =

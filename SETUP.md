@@ -15,7 +15,7 @@ update. There is no separate Update EXE.
 | Installer script | `packaging/windows/fusely.iss` (Inno Setup 6) |
 | Builder script | `packaging/windows/build-release.ps1` |
 | Output | `Releases/<version>/Fusely-<version>-x64-Setup.exe` |
-| Current version | `5.5.1` |
+| Current version | `5.5.3` |
 | Version files (keep equal) | `Cargo.toml`, `app/package.json`, `extension/package.json`, `app/src-tauri/tauri.conf.json` |
 | AppId | `Fusely.DownloadManager` — never change it |
 | App name / publisher | `Fusely` / `FUSORS` |
@@ -25,7 +25,7 @@ update. There is no separate Update EXE.
 | Compression | `lzma2`, solid |
 | Wizard | modern dark, title bar included, black background |
 | Uninstall entry | `Fusely`, uses `unins000.exe` |
-| 5.5.1 Setup size | 16,897,064 B |
+| 5.5.3 Setup size | 164,668,033 B (includes the bundled video tools) |
 
 `AppId` is the identity Windows uses for the program. If it changes, Windows
 sees a different program, and an update leaves the old copy behind.
@@ -94,6 +94,13 @@ Payload files, staged by `build-release.ps1`:
 - `WebView2Loader.dll` (only for the GNU build; skipped if not staged)
 - `fusely.ico`, `LICENSE`, `THIRD_PARTY.md`, `README-extension.txt`
 - `extension\chromium\*` and `extension\firefox\*`
+- `tools\*` — yt-dlp (unpacked build and `yt-dlp.json`), `deno.exe`,
+  `ffmpeg.exe`, `ffprobe.exe` and their archive stamps. The app copies the
+  missing ones into `%APPDATA%\Fusely\tools` on start (hard links on one
+  volume), so a fresh install needs no download on the first video. Staged by
+  `build-release.ps1` from `packaging\windows\tools`, else from
+  `%APPDATA%\Fusely\tools`. The payload entry has `skipifsourcedoesntexist`,
+  so a build without tools still works.
 
 No WebView2 installer file is in the payload. See section 6.
 
@@ -209,7 +216,8 @@ Delete the preview folder and its uninstall key afterwards. This is how the
 ## 8. Traps that already cost time
 
 - **300 MB Setup:** caused by the bundled WebView2 offline installer. Do not
-  put it back.
+  put it back. The 5.5.3 Setup is 165 MB because it bundles the video tools;
+  that is intended. Each auto-update is that large too.
 - **Scaling and padding:** a hand-set wizard font, a fixed `WizardSizePercent`
   other than 100, and `WizardImageStretch=no` broke 125 %/150 %. Keep
   `WizardSizePercent=100`, `WizardImageStretch=yes`, and no font override.

@@ -941,7 +941,10 @@ impl Core {
             },
             None => Default::default(),
         };
-        self.probe_video(page_url, ctx).await
+        match self.probe_video(page_url, ctx).await {
+            Ok(probe) => Ok(probe),
+            Err(e) => Err(anyhow!("{}", readable_probe_error(&format!("{e:#}")))),
+        }
     }
 
     /// Resolve formats of a video page (yt-dlp).
@@ -2111,6 +2114,10 @@ pub(crate) fn readable_probe_error(raw: &str) -> String {
         // prism-video's own explanation (see its error.rs), already readable.
         return raw.trim().to_string();
     }
+    // YouTube's bot check: yt-dlp's raw text is long and mentions flags most users don't have.
+    if m.replace('\u{2019}', "'").contains("confirm you're not a bot") {
+        return "YouTube asked Fusely to confirm it is not a bot. Sign in to YouTube in your browser, then try again. If it still fails, pick Firefox or your browser under Settings \u{2192} Video & streams \u{2192} Cookies from browser.".into();
+    }
     let login = [
         "/login",
         "authwall",
@@ -2568,6 +2575,11 @@ mod probe_message_tests {
         assert!(readable_probe_error(busy).starts_with("Prism couldn't read this page: "));
         let cookies = "yt-dlp failed (exit code 1): Could not copy Chrome cookie database\n\nTip: Prism couldn't read the cookies of the browser chosen under Settings";
         assert!(readable_probe_error(cookies).contains("couldn't read the cookies"));
+        // YouTube's bot check: a short, useful sentence instead of yt-dlp's cookie flags.
+        let bot = "yt-dlp failed (exit code 1): [youtube] abc: Sign in to confirm you\u{2019}re not a bot. Use --cookies-from-browser or --cookies for the authentication.";
+        let r = readable_probe_error(bot);
+        assert!(r.starts_with("YouTube asked Fusely to confirm it is not a bot"), "{r}");
+        assert!(!r.contains("--cookies"), "{r}");
     }
 
     #[test]

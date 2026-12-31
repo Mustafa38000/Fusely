@@ -118,8 +118,12 @@ file the app downloads for its silent update. There is no separate Update EXE.
 - Compression `lzma2` with solid compression. Dark modern wizard.
 - It closes a running `fusely.exe` before it installs.
 - The payload is: `fusely.exe`, `fusely-native-host.exe`, `fusely.ico`,
-  `LICENSE`, `THIRD_PARTY.md`, `README-extension.txt`, and the two extension
-  folders under `extension\`.
+  `LICENSE`, `THIRD_PARTY.md`, `README-extension.txt`, the two extension
+  folders under `extension\`, and `tools\` (yt-dlp, Deno, FFmpeg, FFprobe).
+  The app seeds the missing tools into `%APPDATA%\Fusely\tools` on start, so
+  a fresh install needs no download on the first video. The tools make the
+  Setup about 148 MB larger; `build-release.ps1` stages them from
+  `packaging\windows\tools`, else from `%APPDATA%\Fusely\tools`.
 - The payload has no WebView2 installer. When the PC has no Microsoft Edge
   WebView2 Runtime, Setup downloads the small Microsoft downloader (about
   2 MB, `https://go.microsoft.com/fwlink/p/?LinkId=2124703`) on a progress

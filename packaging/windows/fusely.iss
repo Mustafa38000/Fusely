@@ -72,6 +72,8 @@ Source: "{#PayloadDir}\fusely-native-host.exe"; DestDir: "{app}"; Flags: ignorev
 Source: "{#PayloadDir}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\extension\*"; DestDir: "{app}\extension"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Video tools ship with the Setup so a fresh install can download videos at once.
+Source: "{#PayloadDir}\tools\*"; DestDir: "{app}\tools"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "README-extension.txt"; DestDir: "{app}\extension"; DestName: "README.txt"; Flags: ignoreversion
 
 [Tasks]

@@ -766,6 +766,72 @@ pub(crate) fn atomic_replace(tmp: &Path, dest: &Path) -> std::io::Result<()> {
     }
 }
 
+/// Copy the tools that ship with the installer (`bundled_dir`, a `tools` folder beside
+/// `fusely.exe`) into `tools_dir` wherever they are missing. A fresh install then has yt-dlp,
+/// Deno and FFmpeg at once, with no download on the first video. Existing files are never
+/// replaced, so tools an update or the user installed stay. Hard links are used when both
+/// folders are on one volume (the usual case): they take no extra disk space and no time.
+pub fn seed_bundled_tools(bundled_dir: &Path, tools_dir: &Path) -> std::io::Result<()> {
+    if !bundled_dir.is_dir() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(tools_dir)?;
+
+    let place = |from: &Path, to: &Path| -> std::io::Result<()> {
+        if to.exists() {
+            return Ok(());
+        }
+        if let Some(parent) = to.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        if std::fs::hard_link(from, to).is_err() {
+            std::fs::copy(from, to)?;
+        }
+        Ok(())
+    };
+    fn copy_missing_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+        std::fs::create_dir_all(to)?;
+        for entry in std::fs::read_dir(from)? {
+            let entry = entry?;
+            let src = entry.path();
+            let dst = to.join(entry.file_name());
+            if entry.file_type()?.is_dir() {
+                copy_missing_tree(&src, &dst)?;
+            } else if !dst.exists() {
+                if std::fs::hard_link(&src, &dst).is_err() {
+                    std::fs::copy(&src, &dst)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // yt-dlp unpacked build: the marker and its folder belong together.
+    let have_ytdlp = ytdlp_install(tools_dir)
+        .is_some_and(|m| tools_dir.join(&m.dir).join(&m.exe).is_file());
+    if !have_ytdlp
+        && let Ok(text) = std::fs::read_to_string(bundled_dir.join(YTDLP_MARKER))
+        && let Ok(m) = serde_json::from_str::<YtDlpInstall>(&text)
+        && plain_name(&m.dir)
+        && plain_name(&m.exe)
+    {
+        let src = bundled_dir.join(&m.dir);
+        if src.is_dir() && !tools_dir.join(YTDLP_MARKER).exists() {
+            copy_missing_tree(&src, &tools_dir.join(&m.dir))?;
+            place(&bundled_dir.join(YTDLP_MARKER), &tools_dir.join(YTDLP_MARKER))?;
+        }
+    }
+    for tool in [Tool::Ffmpeg, Tool::Ffprobe, Tool::Deno] {
+        let name = tool.exe_name();
+        place(&bundled_dir.join(&name), &tools_dir.join(&name))?;
+    }
+    // The archive stamps make the daily tool check skip a download of the same build.
+    for stamp in ["ffmpeg.archive.sha256", "deno.archive.sha256"] {
+        place(&bundled_dir.join(stamp), &tools_dir.join(stamp))?;
+    }
+    Ok(())
+}
+
 /// Remove leftovers (`.old-*` from replaced executables, stale `.part` files and folders,
 /// yt-dlp builds no longer in use).
 pub(crate) fn cleanup_tools_dir(dir: &Path) {
@@ -1855,7 +1921,7 @@ mod tests {
     async fn martin_riedl_macos_ffprobe_download_and_extract() {
         let dir = tempfile::tempdir().unwrap();
         let http = Http::new(&VideoOptions::default()).unwrap();
-        install_martin_riedl(&http, dir.path(), "arm64", &[Tool::Ffprobe], &|_| {})
+        install_martin_riedl(&http, dir.path(), "arm64", &[Tool::Ffprobe], false, &|_| {})
             .await
             .unwrap();
         let bin = std::fs::read(dir.path().join("ffprobe")).unwrap();
