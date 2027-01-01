@@ -17,7 +17,7 @@ again on every update.
 | Installer script | `packaging/windows/fusely.iss` (Inno Setup 6) |
 | Builder script | `packaging/windows/build-release.ps1` |
 | Output | `Releases/<version>/Fusely-<version>-x64-Setup.exe` and `Fusely-<version>-x64-Update.exe` |
-| Current version | `5.5.4` |
+| Current version | `5.5.5` |
 | Version files (keep equal) | `Cargo.toml`, `app/package.json`, `extension/package.json`, `app/src-tauri/tauri.conf.json` |
 | AppId | `Fusely.DownloadManager` — never change it |
 | App name / publisher | `Fusely` / `FUSORS` |

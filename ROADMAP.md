@@ -5,13 +5,32 @@ comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/` (version inside: `5.5.4`)
-- Current release: `Releases/5.5.4` (built 2027-01-01)
-- Status: 5.5.4. Two installers are built and hashed: the full Setup
-  (164,638,248 B, with video tools) and the thin Update installer
-  (16,875,095 B, no tools). The app's silent auto-update downloads the thin
-  Update file. Not installed on a clean PC yet; the auto-update download and
-  the tool seeding on a fresh install are not verified.
+- Current source: `Source Code/` (version inside: `5.5.5`)
+- Current release: `Releases/5.5.5` (built 2027-01-01)
+- Status: 5.5.5. Test release (version bump only) that proved the thin
+  auto-update on this PC. Full Setup 164,644,015 B, thin Update 16,872,601 B.
+
+## 5.5.5 — thin auto-update test release
+
+Date: 2027-01-01. Folder: `Releases/5.5.5`. Source: `Source Code/`.
+
+- Same code as 5.5.4; only the version changed. Made to watch the 5.5.4
+  auto-update in action.
+- Files: `Fusely-5.5.5-x64-Setup.exe` 164,644,015 B, SHA-256
+  `60DDB56610A722AAFE49A66E5035250BEF3B5B01AD08C8FDE2894956A7DD9BDA`;
+  `Fusely-5.5.5-x64-Update.exe` 16,872,601 B, SHA-256
+  `A346C26F31BECB32915FC5714EBE16D7F19707EC412BB6D3E0A7F42199442A`;
+  chromium 90,267 B, firefox 89,989 B.
+- Scan before upload: Windows Defender scanned the source tree and
+  `Releases/5.5.5` on 2027-01-01, both exit code 0, no threats.
+- Test on this PC (existing 5.5.3 install with tools in `{app}\tools` and
+  `%APPDATA%\Fusely\tools`): the thin 5.5.4 Update installer was run silently
+  over it (version 5.5.4, tools hashes unchanged), then the app's own
+  auto-update found 5.5.5 and downloaded 16,872,601 B to
+  `%APPDATA%\Fusely\update-cache` (SHA-256 = the Update asset), installed it
+  silently and started Fusely 5.5.5. Tool hashes stayed the same in both
+  tools folders.
+
 
 ## 5.5.4 — small update download (no tools again)
 
