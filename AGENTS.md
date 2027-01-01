@@ -89,13 +89,14 @@ If a build needs a new dependency file, put a copy in the matching
 
 | File | What it is | Size (5.5.1) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | the installer and the updater, needs admin | 16,897,064 B |
+| `Fusely-<version>-x64-Setup.exe` | the full installer for a new PC, tools included, needs admin | 16,897,064 B |
+| `Fusely-<version>-x64-Update.exe` | the thin update installer (no tools), used by the app's silent auto-update | about 17 MB |
 | `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,269 B |
 | `Fusely-<version>-firefox.zip` | extension for Firefox | 89,992 B |
-| `SHA256.txt` | hashes of the three files above | small |
+| `SHA256.txt` | hashes of the files above | small |
 
 `SHA256.txt` format: one line per file, upper-case hash, two spaces, file name.
-Order: chromium zip, firefox zip, Setup. Check every hash after a build.
+Order: chromium zip, firefox zip, Setup, Update. Check every hash after a build.
 
 Older releases also have screenshots or a "Unpublished - <date>" folder. Keep
 those as they are.
@@ -106,9 +107,15 @@ those as they are.
 about the installer.** It has the full facts, wizard design, install path,
 WebView2 flow, build steps and traps. The short version follows.
 
-There is one installer, `packaging/windows/fusely.iss`, with Inno Setup 6. It
-installs Fusely on a new PC, updates an older Fusely in place, and is also the
-file the app downloads for its silent update. There is no separate Update EXE.
+There is one installer script, `packaging/windows/fusely.iss`, with Inno Setup 6.
+It builds two files from the same script:
+
+- `Fusely-<version>-x64-Setup.exe` — the full installer for a new PC, with
+the video tools. It also updates an older Fusely in place.
+- `Fusely-<version>-x64-Update.exe` — the same installer without `tools\`.
+The app's silent auto-update downloads this one (from 5.5.4), so it does not
+download the video tools again on every update. The tools already installed
+in `{app}\tools` stay as they are.
 
 - `AppId=Fusely.DownloadManager` — this value must never change, or Windows
   treats the new build as a different program.
@@ -182,7 +189,7 @@ Steps:
    after a Rust code change.
 4. Run the release script:
    `build-release.ps1 -Version <version>`. It stages the payload, builds the
-   Setup, copies both zips, and writes `SHA256.txt`.
+   Setup and the thin Update installer, copies both zips, and writes `SHA256.txt`.
 5. Check the three files and the hashes. Open `extension/chromium/manifest.json`
    inside the Setup payload folder to confirm the version.
 6. Delete the temporary payload folder `packaging/out/payload-<version>`.

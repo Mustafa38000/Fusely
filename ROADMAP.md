@@ -1,16 +1,53 @@
 # Fusely roadmap
 
-Last updated: 2026-12-31. This file is the record of what Fusely has and what
+Last updated: 2027-01-01. This file is the record of what Fusely has and what
 comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/` (version inside: `5.5.3`)
-- Current release: `Releases/5.5.3` (built 2026-12-31)
-- Status: 5.5.3. One Setup is built and hashed (164,668,033 B, no separate
-  Update). It bundles the video tools, so the Setup is about 148 MB larger
-  than 5.5.2. It is not installed on this PC yet, so the tool seeding on a
-  fresh install and the bundled tools in the installed app are not verified.
+- Current source: `Source Code/` (version inside: `5.5.4`)
+- Current release: `Releases/5.5.4` (built 2027-01-01)
+- Status: 5.5.4. Two installers are built and hashed: the full Setup
+  (164,638,248 B, with video tools) and the thin Update installer
+  (16,875,095 B, no tools). The app's silent auto-update downloads the thin
+  Update file. Not installed on a clean PC yet; the auto-update download and
+  the tool seeding on a fresh install are not verified.
+
+## 5.5.4 — small update download (no tools again)
+
+Date: 2027-01-01. Folder: `Releases/5.5.4`. Source: `Source Code/`.
+
+Changed:
+- The auto-update downloaded the full 165 MB Setup every time, because the
+  Setup now carries the video tools. `build-release.ps1` now builds a second
+  thin installer, `Fusely-<version>-x64-Update.exe` (16,875,095 B), from the
+  same `fusely.iss` and a payload without `tools\`.
+- `github_update` in `app/src-tauri/src/updates.rs` prefers the
+  `-x64-Update.exe` asset and falls back to the full Setup. The tools already
+  installed in `{app}\tools` are left as they are.
+- `SHA256.txt` now lists four files (chromium, firefox, Setup, Update).
+- Version 5.5.4 in all four version files and `Cargo.lock`.
+
+Files in `Releases/5.5.4`:
+- `Fusely-5.5.4-x64-Setup.exe` 164,638,248 B, SHA-256
+  `67F7E46139A481B833977A93EBA70139ED3574DC24ABEA0E1F3690F6EE9CAB6E`
+- `Fusely-5.5.4-x64-Update.exe` 16,875,095 B, SHA-256
+  `A8DC809C97847E92A3EB38E4C154F2E4E2C31826CAEB14CE55A55E83FC95C456`
+- `Fusely-5.5.4-chromium.zip` 90,265 B, SHA-256
+  `A5A4234923A04011A5A598E88DF7154244DCF4930D73DE14CC34248ADD3363EF`
+- `Fusely-5.5.4-firefox.zip` 89,989 B, SHA-256
+  `9A0774086D1E5CA0379B6778E1C7A48D7E274BA1B9040E642F8B7FCEB8A4762C`
+
+Scan before upload (AGENTS section 10): Windows Defender scanned the source
+tree and `Releases/5.5.4` on 2027-01-01, both exit code 0, no threats.
+
+Unverified: not installed on a clean PC; the thin Update installer was not
+run over an existing install, and the 5.5.3 → 5.5.4 auto-update download was
+not observed. Versions before 5.5.4 still download the full Setup once.
+
+Note: 5.5.3's GitHub release was created while the repository was private.
+The updater reads the releases API without a login, so 5.5.2/5.5.3 saw no
+update until the repository was made public.
 
 ## 5.5.3 — video tools bundled, YouTube sign-in retry
 

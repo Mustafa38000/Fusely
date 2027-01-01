@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "5.5.3"
+    [string]$Version = "5.5.4"
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -78,12 +78,22 @@ Write-Host "=== Building Setup ==="
 & $iscc "/Q" "/DPayloadDir=$payload" "/DAppVersion=$numericVersion" "/O$out" "/FFusely-$Version-x64-Setup" $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC Setup failed with code $LASTEXITCODE" }
 
+# The update installer: the same program without the video tools. The app downloads
+# this one (about 17 MB) for its silent update; the tools stay as installed.
+Write-Host "=== Building Update installer (no tools) ==="
+$updatePayload = Join-Path $root "packaging\out\payload-update-$Version"
+Remove-Item -Recurse -Force $updatePayload -ErrorAction SilentlyContinue
+Copy-Item -Recurse -Force $payload $updatePayload
+Remove-Item -Recurse -Force (Join-Path $updatePayload "tools") -ErrorAction SilentlyContinue
+& $iscc "/Q" "/DPayloadDir=$updatePayload" "/DAppVersion=$numericVersion" "/O$out" "/FFusely-$Version-x64-Update" $iss
+if ($LASTEXITCODE -ne 0) { throw "ISCC Update failed with code $LASTEXITCODE" }
+
 Write-Host "=== Copying extension zips ==="
 Copy-Item -Force -LiteralPath (Join-Path $root "extension\build\fusely-chromium.zip") (Join-Path $out "Fusely-$Version-chromium.zip")
 Copy-Item -Force -LiteralPath (Join-Path $root "extension\build\fusely-firefox.zip") (Join-Path $out "Fusely-$Version-firefox.zip")
 
 Write-Host "=== Writing SHA256.txt ==="
-$names = @("Fusely-$Version-chromium.zip", "Fusely-$Version-firefox.zip", "Fusely-$Version-x64-Setup.exe")
+$names = @("Fusely-$Version-chromium.zip", "Fusely-$Version-firefox.zip", "Fusely-$Version-x64-Setup.exe", "Fusely-$Version-x64-Update.exe")
 $lines = foreach ($n in $names) {
     $h = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out $n)).Hash.ToUpperInvariant()
     "$h  $n"

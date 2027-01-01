@@ -4,9 +4,11 @@ This is the permanent reference for the Fusely Windows installer. Read it before
 you change `packaging/windows/fusely.iss`, `build-release.ps1`, the release
 folder or anything about how Fusely installs and updates.
 
-Short version: Fusely has **one** Setup file. It installs on a new PC, updates an
-older Fusely in place, and is also the file the app downloads for its silent
-update. There is no separate Update EXE.
+Short version: `fusely.iss` builds **two** files. The full Setup
+(`Fusely-<version>-x64-Setup.exe`) installs on a new PC with the video tools.
+The thin Update installer (`Fusely-<version>-x64-Update.exe`) has no tools;
+the app downloads it for its silent auto-update, so tools are not downloaded
+again on every update.
 
 ## 1. Facts at a glance
 
@@ -14,8 +16,8 @@ update. There is no separate Update EXE.
 |---|---|
 | Installer script | `packaging/windows/fusely.iss` (Inno Setup 6) |
 | Builder script | `packaging/windows/build-release.ps1` |
-| Output | `Releases/<version>/Fusely-<version>-x64-Setup.exe` |
-| Current version | `5.5.3` |
+| Output | `Releases/<version>/Fusely-<version>-x64-Setup.exe` and `Fusely-<version>-x64-Update.exe` |
+| Current version | `5.5.4` |
 | Version files (keep equal) | `Cargo.toml`, `app/package.json`, `extension/package.json`, `app/src-tauri/tauri.conf.json` |
 | AppId | `Fusely.DownloadManager` — never change it |
 | App name / publisher | `Fusely` / `FUSORS` |
@@ -26,6 +28,7 @@ update. There is no separate Update EXE.
 | Wizard | modern dark, title bar included, black background |
 | Uninstall entry | `Fusely`, uses `unins000.exe` |
 | 5.5.3 Setup size | 164,668,033 B (includes the bundled video tools) |
+| Update installer size | about 17 MB (no video tools) |
 
 `AppId` is the identity Windows uses for the program. If it changes, Windows
 sees a different program, and an update leaves the old copy behind.
@@ -41,11 +44,13 @@ sees a different program, and an update leaves the old copy behind.
 - The same EXE is the update. It recognizes an existing `fusely.exe` in the
   chosen folder and runs as an update: it keeps settings, downloads, history
   and the uninstall entry.
-- The app's own updater downloads this exact file and runs it silently. See
-  section 7.
-
-There is no `Fusely-<version>-x64-Update.exe`. `build-update.ps1` was deleted.
-Do not add a second installer path.
+- The app's own updater downloads `Fusely-<version>-x64-Update.exe` and runs
+  it silently. See section 7. That file is the same script built from a copy
+  of the payload without `tools\`. The tools already in `{app}\tools` stay as
+  they are. When a release has no Update file, the app falls back to the full
+  Setup.
+- `build-release.ps1` builds both files from `fusely.iss`; there is still only
+  one installer script.
 
 ## 3. Wizard design and texts
 
@@ -127,8 +132,14 @@ Icons and shell:
   `CanAskFusely` offers "Close and update". The button runs
   `fusely.exe --exit-for-update`, waits up to 5 seconds for the app's mutex,
   then Setup continues.
-- The app updater downloads `Fusely-<version>-x64-Setup.exe`, runs it silently
-  and lets it install. The new version starts in the tray (`--background`).
+- The app updater looks for `Fusely-<version>-x64-Update.exe` in the latest
+  GitHub release (the full Setup is the fallback). It verifies the size and
+  SHA-256, runs it silently and lets it install. The new version starts in the
+  tray (`--background`). From 5.5.4 this is about 17 MB instead of about
+  165 MB; versions before 5.5.4 still download the full Setup.
+- The repository `Mustafa38000/Fusely` must be public. The updater reads
+  `api.github.com/repos/Mustafa38000/Fusely/releases/latest` without a login;
+  on a private repository GitHub answers 404 and the app sees no update.
 - Settings, downloads and history live in the user profile, not in
   `C:\Program Files\Fusely`, so they survive an update and an uninstall.
 
@@ -188,14 +199,16 @@ Steps:
    `Source Code/5.3.2/target/release`.
 5. Run the release script:
    `powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging/windows/build-release.ps1 -Version 5.5.1`.
-   It stages `packaging/out/payload-5.5.1`, builds the Setup, copies the two
-   extension zips and writes `SHA256.txt`.
+   It stages `packaging/out/payload-<version>`, builds the Setup, builds the
+   thin Update installer from `payload-update-<version>` (no tools), copies
+   the two extension zips and writes `SHA256.txt`.
 6. Check the output in `Releases/5.5.1`:
-   - `Fusely-5.5.1-x64-Setup.exe`
-   - `Fusely-5.5.1-chromium.zip`
-   - `Fusely-5.5.1-firefox.zip`
+   - `Fusely-<version>-x64-Setup.exe`
+   - `Fusely-<version>-x64-Update.exe`
+   - `Fusely-<version>-chromium.zip`
+   - `Fusely-<version>-firefox.zip`
    - `SHA256.txt` — upper-case hashes, two spaces, order chromium, firefox,
-     Setup. Check every hash.
+     Setup, Update. Check every hash.
    - Open `extension/chromium/manifest.json` in the payload folder and confirm
      the version.
 7. Delete `packaging/out` (temporary payload).

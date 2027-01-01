@@ -293,9 +293,13 @@ async fn github_update() -> CmdResult<Option<GithubRelease>> {
     if !(latest > installed) {
         return Ok(None);
     }
-    let asset = release.assets.iter().find(|a| {
-        a.name.ends_with("-x64-Setup.exe") || a.name.ends_with("Setup.exe")
-    }).ok_or("No installer asset found in the latest GitHub release.")?;
+    // The update installer has no video tools, so the app does not download the
+    // tools again on every update. The full Setup is the fallback.
+    let asset = release.assets.iter().find(|a| a.name.ends_with("-x64-Update.exe"))
+        .or_else(|| release.assets.iter().find(|a| {
+            a.name.ends_with("-x64-Setup.exe") || a.name.ends_with("Setup.exe")
+        }))
+        .ok_or("No installer asset found in the latest GitHub release.")?;
     let sha256 = asset.digest.as_deref()
         .and_then(|d| d.strip_prefix("sha256:"))
         .map(|s| s.to_string())
