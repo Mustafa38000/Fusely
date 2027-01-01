@@ -6,7 +6,7 @@ comes next. Add a new section for every release. Keep the newest at the top.
 ## Current state
 
 - Current source: `Source Code/` (version inside: `5.5.6`)
-- Current release: `Releases/5.5.6` (built 2027-01-01, local only; not pushed)
+- Current release: `Releases/5.5.6` (built 2027-01-01, published on GitHub 2027-01-01)
 - Status: 5.5.6. Fixed the stuck update banner, the update flow in About, the
   extensions-page button and the extension reload after an update. Full Setup
   164,655,859 B, thin Update 16,890,504 B.
@@ -57,6 +57,10 @@ Files in `Releases/5.5.6`:
 
 Scan before upload (AGENTS section 10): Windows Defender scanned the source
 tree and `Releases/5.5.6` on 2027-01-01, both exit code 0, no threats.
+
+Published 2027-01-01: commit `eb08d59` pushed to `origin/master`, tag `v5.5.6`
+pushed, GitHub release v5.5.6 created (id 506403382) with the 4 assets above;
+all 4 asset digests match `SHA256.txt`. `releases/latest` now returns v5.5.6.
 
 Unverified: the new About download/install flow, the no-admin update installer
 taken from 5.5.5 (that install has no Users write access yet, so one more
