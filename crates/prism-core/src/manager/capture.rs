@@ -1578,10 +1578,21 @@ impl Core {
                         let _ = std::fs::write(self.0.data_dir.join("extension-version"), text);
                         *cur = Some(v);
                         *cur_kind = kind;
-                        *cur_browser = browser;
+                        *cur_browser = browser.clone();
                     }
                 }
-                serde_json::json!({"ok": true, "app": app, "protocol": 1, "settings": self.capture_rules()})
+                // A page the app asked this browser's extension to open (chrome://extensions, …).
+                let open_page = self.take_pending_open_page(browser.as_deref());
+                let mut reply = serde_json::json!({
+                    "ok": true,
+                    "app": app,
+                    "protocol": 1,
+                    "settings": self.capture_rules()
+                });
+                if let Some(url) = open_page {
+                    reply["openPage"] = serde_json::json!(url);
+                }
+                reply
             }
             "status" | "ping" => {
                 serde_json::json!({"ok": true, "app": app, "captureEnabled": self.settings().capture.enabled})

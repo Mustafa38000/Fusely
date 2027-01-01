@@ -57,16 +57,53 @@ function installType(): Promise<string | undefined> {
   return installTypeOnce;
 }
 
+function olderVersion(a: string, b: string): boolean {
+  const parse = (v: string) => (v.split('-')[0] ?? '').split('.').map((n) => parseInt(n, 10) || 0);
+  const x = parse(a);
+  const y = parse(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d) return d < 0;
+  }
+  return false;
+}
+
+const RELOAD_ATTEMPT = 'fuselyExtensionReloadAttempt';
+
+/** An unpacked extension from an older Fusely: reload from disk so the browser runs the new files. */
+async function reloadWhenAppIsNewer(kind: string | undefined, appVersion: string | undefined, attemptKey: string): Promise<boolean> {
+  if (IS_FIREFOX || !appVersion || kind !== 'development' || !olderVersion(EXTENSION_VERSION, appVersion)) return false;
+  const { [RELOAD_ATTEMPT]: previous } = await api.storage.local.get(RELOAD_ATTEMPT) as
+    Record<string, { build: string; at: number } | undefined>;
+  if (previous?.build === attemptKey && Date.now() - previous.at < 300_000) return false;
+  await api.storage.local.set({ [RELOAD_ATTEMPT]: { build: attemptKey, at: Date.now() } });
+  if (native.busy) return false;
+  api.runtime.reload();
+  return true;
+}
+
 async function hello(noLaunch = true, forceSettings = false): Promise<void> {
   const kind = await installType();
   const reply = await native.request(
     { type: 'hello', protocol: PROTOCOL_VERSION, version: EXTENSION_VERSION, browser: detectBrowser(), userAgent: userAgent(), ...(kind ? { installType: kind } : {}) },
     { noLaunch, timeoutMs: noLaunch ? 4000 : 12000 },
   );
+  // A browser page the app asked us to open (chrome://extensions and the like): browsers
+  // ignore those on a command line, but the tabs API opens them.
+  if (reply.openPage) {
+    try {
+      const opened = api.tabs?.create?.({ url: reply.openPage });
+      if (opened && typeof (opened as unknown as Promise<unknown>).catch === 'function') {
+        void (opened as unknown as Promise<unknown>).catch(() => {});
+      }
+    } catch {
+      /* no tabs API: nothing we can do */
+    }
+  }
+  // The app is newer than this unpacked extension: reload it before answering with old files.
+  if (await reloadWhenAppIsNewer(kind, reply.app?.version, `version:${reply.app?.version ?? ''}`)) return;
   await applyAppSettings(reply.settings, reply.app?.version, forceSettings);
 }
-
-const RELOAD_ATTEMPT = 'fuselyExtensionReloadAttempt';
 let heartbeatRunning = false;
 
 async function reloadUpdatedUnpackedExtension(): Promise<boolean> {

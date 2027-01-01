@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "5.5.5"
+    [string]$Version = "5.5.6"
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -85,7 +85,7 @@ $updatePayload = Join-Path $root "packaging\out\payload-update-$Version"
 Remove-Item -Recurse -Force $updatePayload -ErrorAction SilentlyContinue
 Copy-Item -Recurse -Force $payload $updatePayload
 Remove-Item -Recurse -Force (Join-Path $updatePayload "tools") -ErrorAction SilentlyContinue
-& $iscc "/Q" "/DPayloadDir=$updatePayload" "/DAppVersion=$numericVersion" "/O$out" "/FFusely-$Version-x64-Update" $iss
+& $iscc "/Q" "/DPayloadDir=$updatePayload" "/DAppVersion=$numericVersion" "/DUpdateOnly=1" "/O$out" "/FFusely-$Version-x64-Update" $iss
 if ($LASTEXITCODE -ne 0) { throw "ISCC Update failed with code $LASTEXITCODE" }
 
 Write-Host "=== Copying extension zips ==="

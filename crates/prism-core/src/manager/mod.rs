@@ -139,8 +139,41 @@ pub(crate) struct Inner {
     /// The browser that last said hello to the extension endpoint ("chrome", "firefox", …),
     /// used for a YouTube sign-in retry (see `prism_video::VideoService::set_fallback_browser`).
     pub ext_browser: Mutex<Option<String>>,
+    /// A browser page the extension should open (chrome://extensions, about:debugging):
+    /// `(browser id, url)`. Browsers ignore these pages on a command line, so the app hands
+    /// the page to its extension, which opens the tab with the browser's tabs API.
+    pub pending_open_page: Mutex<Option<(String, String)>>,
     /// The Tools' jobs (convert, make smaller, ZIP).
     pub media: crate::media::MediaJobs,
+}
+
+/// Whether a browser picked in the app (`target`) is the browser that said hello.
+/// Helium and Thorium report themselves as Chrome/Chromium, so any Chromium family member
+/// matches when the target is one of those; Firefox family reports "firefox".
+fn browser_matches(target: &str, reported: Option<&str>) -> bool {
+    let Some(reported) = reported else {
+        // Without a browser name, let any extension take it.
+        return true;
+    };
+    const CHROMIUM: [&str; 8] = [
+        "chrome", "chromium", "edge", "brave", "opera", "vivaldi", "helium", "thorium",
+    ];
+    const FIREFOX: [&str; 3] = ["firefox", "zen", "waterfox"];
+    if target == reported {
+        return true;
+    }
+    let t = target.to_ascii_lowercase();
+    let r = reported.to_ascii_lowercase();
+    if matches!(t.as_str(), "helium" | "thorium") {
+        return r == "chrome" || r == "chromium";
+    }
+    if FIREFOX.contains(&t.as_str()) && r == "firefox" {
+        return true;
+    }
+    if CHROMIUM.contains(&t.as_str()) && CHROMIUM.contains(&r.as_str()) && t == r {
+        return true;
+    }
+    false
 }
 
 /// Cheap, cloneable handle to the application core.
@@ -282,6 +315,7 @@ impl Core {
             ext_version: Mutex::new(ext_version),
             ext_install_type: Mutex::new(ext_install_type.clone()),
             ext_browser: Mutex::new(ext_browser.clone()),
+            pending_open_page: Mutex::new(None),
             media: Default::default(),
         }));
         core.0.video.set_fallback_browser(ext_browser);
@@ -373,6 +407,22 @@ impl Core {
     /// unpacked), "normal" (from a store), "admin" (by policy)... `None` before 1.0.7.
     pub fn extension_install_type(&self) -> Option<String> {
         self.0.ext_install_type.lock().clone()
+    }
+
+    /// Asks the extension of `browser` to open `url` (a browser page such as chrome://extensions)
+    /// on its next hello.
+    pub fn set_pending_open_page(&self, browser: &str, url: &str) {
+        *self.0.pending_open_page.lock() = Some((browser.to_string(), url.to_string()));
+    }
+
+    /// Takes the pending page when the extension of `browser` says hello.
+    pub fn take_pending_open_page(&self, browser: Option<&str>) -> Option<String> {
+        let mut pending = self.0.pending_open_page.lock();
+        let (target, _) = pending.as_ref()?;
+        if !browser_matches(target, browser) {
+            return None;
+        }
+        pending.take().map(|(_, url)| url)
     }
 
     /// The browser runs an extension older than the one this app ships: browsers don't reload

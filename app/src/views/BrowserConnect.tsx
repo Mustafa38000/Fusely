@@ -85,11 +85,19 @@ export function BrowserConnect({ status, connected, hideOwnStatus }: { status: I
   const address = PAGE[current];
   const browserName = SHORT[current] ?? current;
   const extensionPath = folder && firefox ? `${folder}${OS === "windows" ? "\\" : "/"}manifest.json` : folder;
-  // Opens the browser straight on its extensions page. When it cannot start, the address is
-  // copied instead, so the user can paste it.
+  // Opens the browser straight on its extensions page. The browser ignores these pages on a
+  // command line, so the extension opens the tab when it is connected; before the extension is
+  // installed the address is copied instead, so the user can paste it.
   const openPage = async () => {
     try {
-      await api.openBrowser(current, address);
+      await api.openBrowser(current, connected ? address : null);
+      if (!connected) {
+        const copied = await copyText(address);
+        toast(copied ? t("Address copied") : t("Type {address}", { address }), {
+          kind: copied ? "success" : undefined,
+          body: t("Open {browser} and paste the address into its address bar.", { browser: browserName }),
+        });
+      }
     } catch {
       const copied = await copyText(address);
       toast(copied ? t("Address copied") : t("Type {address}", { address }), {

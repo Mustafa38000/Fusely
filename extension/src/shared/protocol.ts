@@ -82,6 +82,8 @@ export interface HelloReply extends OkReply {
   protocol?: number;
   /** Partial settings are merged over the defaults. */
   settings?: Partial<CaptureSettings>;
+  /** A browser page the app wants opened (chrome://extensions, about:debugging, ...). */
+  openPage?: string;
 }
 
 // ---- download ------------------------------------------------------------

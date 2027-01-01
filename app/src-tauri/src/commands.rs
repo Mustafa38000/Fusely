@@ -914,7 +914,9 @@ pub async fn integration_status(core: State<'_, Core>) -> CmdResult<serde_json::
 }
 
 #[tauri::command]
-pub async fn repair_integration(core: State<'_, Core>) -> CmdResult<serde_json::Value> {
+pub async fn repair_integration(core: State<'_, Core>, app: AppHandle) -> CmdResult<serde_json::Value> {
+    // Bring the extension copies the browser loads up to this version, then register the host.
+    crate::integration::refresh_extension_copies(&app);
     crate::integration::register()
         .map(|s| with_extension_state(s, &core))
         .map_err(err)
@@ -944,9 +946,29 @@ pub async fn extension_folder(app: AppHandle, firefox: bool) -> CmdResult<Option
     Ok(crate::integration::extension_folder(&app, firefox))
 }
 
+/// Browser pages that the browser refuses to open from a command line (chrome://extensions,
+/// about:debugging, ...). The extension opens them instead, when the app asks it to.
+fn is_browser_internal_page(url: &str) -> bool {
+    let lower = url.trim().to_ascii_lowercase();
+    lower.starts_with("chrome://")
+        || lower.starts_with("edge://")
+        || lower.starts_with("brave://")
+        || lower.starts_with("opera://")
+        || lower.starts_with("vivaldi://")
+        || lower.starts_with("about:")
+}
+
 #[tauri::command]
-pub async fn open_browser(browser: String, url: Option<String>) -> CmdResult<()> {
-    crate::integration::open_browser(&browser, url.as_deref())
+pub async fn open_browser(core: State<'_, Core>, browser: String, url: Option<String>) -> CmdResult<()> {
+    let url = url.unwrap_or_default();
+    if is_browser_internal_page(&url) {
+        // Browsers ignore internal pages passed on the command line. Start or focus the browser
+        // and hand the page to Fusely's extension there; it opens the tab for us.
+        core.set_pending_open_page(&browser, &url);
+        crate::integration::open_browser(&browser, None)
+    } else {
+        crate::integration::open_browser(&browser, (!url.is_empty()).then_some(url.as_str()))
+    }
 }
 
 /// Opens Fusely's Chrome Web Store page in `browser`, or in the default browser when that one

@@ -5,10 +5,65 @@ comes next. Add a new section for every release. Keep the newest at the top.
 
 ## Current state
 
-- Current source: `Source Code/` (version inside: `5.5.5`)
-- Current release: `Releases/5.5.5` (built 2027-01-01)
-- Status: 5.5.5. Test release (version bump only) that proved the thin
-  auto-update on this PC. Full Setup 164,644,015 B, thin Update 16,872,601 B.
+- Current source: `Source Code/` (version inside: `5.5.6`)
+- Current release: `Releases/5.5.6` (built 2027-01-01, local only; not pushed)
+- Status: 5.5.6. Fixed the stuck update banner, the update flow in About, the
+  extensions-page button and the extension reload after an update. Full Setup
+  164,655,859 B, thin Update 16,890,504 B.
+
+## 5.5.6 — update flow, extension open/reload, stuck banner
+
+Date: 2027-01-01. Folder: `Releases/5.5.6`. Source: `Source Code/`.
+
+Changed:
+- Fixed the permanent "Installing Fusely 5.5.5…" banner after an auto-update.
+  `update_state` found the install marker, cleared the phase in the reply but
+  never saved it, so every later read returned `installing`. It now saves the
+  cleared state, and the background step clears a stale `installing` phase
+  with no marker. The "Fusely was updated" note stays until the user closes it.
+- "Check for updates" in Settings › About now starts the download at once.
+  The download progress shows inside the same card and in the banner.
+  The dialogs and the full-screen update modal are gone. When the download
+  finishes and no download is running, the update installs right away.
+- The update installer (`fusely.iss` with `UpdateOnly`) no longer needs admin
+  rights: `PrivilegesRequired=lowest`, `Uninstallable=no`, no registry or icon
+  entries. It reads the install folder from `HKLM\Software\Fusely\Setup`
+  (`InstallDir`), which the full Setup writes. The full Setup (run as admin)
+  grants the Users group write access to `{app}` with `icacls`, so later
+  silent updates replace files without a UAC prompt. The app starts the
+  installer with the `open` verb instead of `runas`.
+- "Open extensions page": browsers ignore `chrome://` and `about:` pages on a
+  command line. The app now stores the page in the core
+  (`pending_open_page`) and puts `openPage` in the extension `hello` reply;
+  the extension opens the tab with `tabs.create`. Without a connected
+  extension the address is copied so the user can paste it.
+- Extension reload after an app update: the extension now compares its
+  manifest version with the app version from the `hello` reply and calls
+  `runtime.reload()` when an unpacked extension is older (guarded to once per
+  5 minutes). `Repair` also refreshes the extension copies before it registers
+  the native host. The outdated-extension text no longer asks for a manual
+  reload on the extensions page.
+- Version 5.5.6 in all four version files and `Cargo.lock`.
+
+Files in `Releases/5.5.6`:
+- `Fusely-5.5.6-x64-Setup.exe` 164,655,859 B, SHA-256
+  `3D7802C28AB9AF1A43C22F2BCDEACB2B0732379938AEB00E740DDC29DD41D2DB`
+- `Fusely-5.5.6-x64-Update.exe` 16,890,504 B, SHA-256
+  `E96678D17672D9DA9DEC9D6704EA3CEA2D36FC5D45D00E66BBC162E4D024640C`
+- `Fusely-5.5.6-chromium.zip` 90,476 B, SHA-256
+  `0A205E5D35A0FC05C0D7495DB91574627B14E4AADF561E29BCF20E2CAC2CD64B`
+- `Fusely-5.5.6-firefox.zip` 90,199 B, SHA-256
+  `7B77FE5E1A64EC99DC01B3A4E57944BCB16639B0E99AE3E10AD222BD363CE611`
+
+Scan before upload (AGENTS section 10): Windows Defender scanned the source
+tree and `Releases/5.5.6` on 2027-01-01, both exit code 0, no threats.
+
+Unverified: the new About download/install flow, the no-admin update installer
+taken from 5.5.5 (that install has no Users write access yet, so one more
+admin run is needed), the extension self-reload and the extensions-page tab
+were not run in the installed app; not installed on a clean PC. The Apps list
+uninstall entry keeps the version of the last full Setup, because the
+non-admin update installer cannot write HKLM.
 
 ## 5.5.5 — thin auto-update test release
 

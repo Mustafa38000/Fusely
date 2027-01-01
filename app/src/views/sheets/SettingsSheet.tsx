@@ -1063,7 +1063,7 @@ function BrowserIntegration() {
           </b>
           <div className="t-small">
             {status?.extensionOutdated
-              ? t("Browsers don't reload an unpacked extension's files by themselves. Click ↻ Reload next to Fusely on the extensions page, or restart the browser; if it stays old, remove it and load it again from the folder below.")
+              ? t("Fusely asks the extension to reload itself as soon as it connects, so this clears by itself in about a minute. If it stays old, click Repair or restart the browser.")
               : status?.lastSeen
                 ? t("Last message {date}", { date: formatDate(status.lastSeen) })
                 : t("Install the extension, then open any web page.")}

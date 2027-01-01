@@ -27,3 +27,4 @@
 .fu-dialog .modal__body {padding:20px;color:#dedee2;overflow-wrap:anywhere;}
 .fu-dialog progress {display:block;accent-color:#ed1234;width:100%;margin-top:12px;}
 .fu-dialog:has(progress) .modal__close {visibility:hidden;}
+.fusely-updates progress,.fu-banner progress {display:block;width:100%;height:6px;accent-color:#ed1234;}

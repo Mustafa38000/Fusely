@@ -17,13 +17,21 @@ AppVerName=Fusely {#AppVersion}
 AppPublisher=FUSORS
 AppPublisherURL=https://fusors.top
 AppSupportURL=https://fusors.top
+#ifdef UpdateOnly
+; The update installer replaces files in the installed folder without admin rights.
+PrivilegesRequired=lowest
+Uninstallable=no
+; {app} comes from the InstallDir value the full Setup wrote.
+DefaultDirName={reg:HKLM64\Software\Fusely\Setup,InstallDir|{autopf}\Fusely}
+#else
+PrivilegesRequired=admin
 DefaultDirName={commonpf}\Fusely
+#endif
 DefaultGroupName=Fusely
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 DisableWelcomePage=no
 DisableReadyPage=no
-PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -40,7 +48,9 @@ WizardImageStretch=yes
 WizardSizePercent=100
 Compression=lzma2
 SolidCompression=yes
+#ifndef UpdateOnly
 ChangesAssociations=yes
+#endif
 SetupLogging=yes
 
 CloseApplications=yes
@@ -76,6 +86,7 @@ Source: "{#PayloadDir}\extension\*"; DestDir: "{app}\extension"; Flags: ignoreve
 Source: "{#PayloadDir}\tools\*"; DestDir: "{app}\tools"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "README-extension.txt"; DestDir: "{app}\extension"; DestName: "README.txt"; Flags: ignoreversion
 
+#ifndef UpdateOnly
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
@@ -98,16 +109,26 @@ Root: HKA; Subkey: "Software\Fusely\Capabilities"; ValueType: string; ValueName:
 Root: HKA; Subkey: "Software\Fusely\Capabilities\URLAssociations"; ValueType: string; ValueName: "magnet"; ValueData: "Fusely.Magnet"
 Root: HKA; Subkey: "Software\Fusely\Capabilities\FileAssociations"; ValueType: string; ValueName: ".torrent"; ValueData: "Fusely.Torrent"
 Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Fusely"; ValueData: "Software\Fusely\Capabilities"; Flags: uninsdeletevalue
+; Where the non-admin update installer finds the installed folder.
+Root: HKA; Subkey: "Software\Fusely\Setup"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletekey
+#endif
 
 [Run]
+; Write access for the installing user's group, so the app's silent update can replace files
+; here without an admin prompt. The non-admin update installer cannot change rights.
+Filename: "{sys}\icacls.exe"; Parameters: """{app}"" /grant *S-1-5-32-545:(OI)(CI)M /T /C /Q"; Flags: runhidden waituntilterminated; Check: IsAdmin
+#ifndef UpdateOnly
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "{code:StartupParameters}"; Check: FreshInstall; Flags: runasoriginaluser runhidden waituntilterminated
+#endif
 Filename: "{app}\fusely-native-host.exe"; Parameters: "register"; Flags: runasoriginaluser runhidden waituntilterminated
 Filename: "{app}\fusely.exe"; Description: "Launch Fusely"; Flags: runasoriginaluser postinstall nowait skipifsilent
 ; A silent update (started by the app itself) starts the new version again, in the tray.
 Filename: "{app}\fusely.exe"; Parameters: "--background"; Flags: runasoriginaluser postinstall nowait; Check: WizardSilent
 
+#ifndef UpdateOnly
 [UninstallRun]
 Filename: "{app}\fusely-native-host.exe"; Parameters: "unregister"; RunOnceId: "RemoveFuselyHost"; Flags: runhidden waituntilterminated skipifdoesntexist
+#endif
 
 [Code]
 const

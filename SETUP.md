@@ -17,12 +17,12 @@ again on every update.
 | Installer script | `packaging/windows/fusely.iss` (Inno Setup 6) |
 | Builder script | `packaging/windows/build-release.ps1` |
 | Output | `Releases/<version>/Fusely-<version>-x64-Setup.exe` and `Fusely-<version>-x64-Update.exe` |
-| Current version | `5.5.5` |
+| Current version | `5.5.6` |
 | Version files (keep equal) | `Cargo.toml`, `app/package.json`, `extension/package.json`, `app/src-tauri/tauri.conf.json` |
 | AppId | `Fusely.DownloadManager` — never change it |
 | App name / publisher | `Fusely` / `FUSORS` |
 | Default install folder | `{commonpf}\Fusely` = `C:\Program Files\Fusely` |
-| Install mode | all users, admin required (`PrivilegesRequired=admin`) |
+| Install mode | full Setup: all users, admin required (`PrivilegesRequired=admin`); Update installer (`UpdateOnly`): no admin (`PrivilegesRequired=lowest`, `Uninstallable=no`) |
 | OS / CPU | Windows 10 build 17763 or newer, x64 only |
 | Compression | `lzma2`, solid |
 | Wizard | modern dark, title bar included, black background |
@@ -45,10 +45,12 @@ sees a different program, and an update leaves the old copy behind.
   chosen folder and runs as an update: it keeps settings, downloads, history
   and the uninstall entry.
 - The app's own updater downloads `Fusely-<version>-x64-Update.exe` and runs
-  it silently. See section 7. That file is the same script built from a copy
-  of the payload without `tools\`. The tools already in `{app}\tools` stay as
-  they are. When a release has no Update file, the app falls back to the full
-  Setup.
+  it silently. See section 5. That file is the same script built from a copy
+  of the payload without `tools\`, with `/DUpdateOnly=1`: no admin rights, no
+  uninstaller, no icons or registry entries; it reads the install folder from
+  `HKLM\Software\Fusely\Setup` (`InstallDir`). The tools already in
+  `{app}\tools` stay as they are. When a release has no Update file, the app
+  falls back to the full Setup.
 - `build-release.ps1` builds both files from `fusely.iss`; there is still only
   one installer script.
 
@@ -115,7 +117,9 @@ Icons and shell:
 - Optional desktop icon (unchecked task `desktopicon`).
 - `magnet:` protocol `Fusely.Magnet`, `.torrent` association
   `Fusely.Torrent`, registered in `Software\RegisteredApplications`.
-- `[Run]`: on a fresh install, a PowerShell command in the original user's
+- `[Run]`: when Setup has admin rights, `icacls` grants the Users group
+  `(OI)(CI)M` on `{app}` so later non-admin updates can replace files; on a
+  fresh install, a PowerShell command in the original user's
   profile writes `HKCU\...\Run\Fusely` = `"<app>\fusely.exe" --background`;
   it registers the native host; it starts Fusely after install (not in silent
   mode). A silent update starts `fusely.exe --background` in the tray.
@@ -134,9 +138,15 @@ Icons and shell:
   then Setup continues.
 - The app updater looks for `Fusely-<version>-x64-Update.exe` in the latest
   GitHub release (the full Setup is the fallback). It verifies the size and
-  SHA-256, runs it silently and lets it install. The new version starts in the
-  tray (`--background`). From 5.5.4 this is about 17 MB instead of about
-  165 MB; versions before 5.5.4 still download the full Setup.
+  SHA-256, runs it silently with the `open` verb (no `runas`, no UAC prompt)
+  and lets it install. The new version starts in the tray (`--background`).
+  From 5.5.4 this is about 17 MB instead of about 165 MB; versions before
+  5.5.4 still download the full Setup. Removing the admin prompt needs the
+  Users write access from section 4, so an install made before 5.5.6 needs
+  one more admin update first.
+- "Check for updates" starts the download at once. Progress shows in the
+  About card and in the banner; the update installs as soon as the download
+  ends and no download is running.
 - The repository `Mustafa38000/Fusely` must be public. The updater reads
   `api.github.com/repos/Mustafa38000/Fusely/releases/latest` without a login;
   on a private repository GitHub answers 404 and the app sees no update.

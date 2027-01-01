@@ -89,10 +89,10 @@ If a build needs a new dependency file, put a copy in the matching
 
 | File | What it is | Size (5.5.1) |
 |---|---|---|
-| `Fusely-<version>-x64-Setup.exe` | the full installer for a new PC, tools included, needs admin | 16,897,064 B |
-| `Fusely-<version>-x64-Update.exe` | the thin update installer (no tools), used by the app's silent auto-update | about 17 MB |
-| `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,269 B |
-| `Fusely-<version>-firefox.zip` | extension for Firefox | 89,992 B |
+| `Fusely-<version>-x64-Setup.exe` | the full installer for a new PC, tools included, needs admin | 164,655,859 B (5.5.6) |
+| `Fusely-<version>-x64-Update.exe` | the thin update installer (no tools, no admin), used by the app's silent auto-update | 16,890,504 B (5.5.6) |
+| `Fusely-<version>-chromium.zip` | extension for Chrome, Edge, Brave | 90,476 B (5.5.6) |
+| `Fusely-<version>-firefox.zip` | extension for Firefox | 90,199 B (5.5.6) |
 | `SHA256.txt` | hashes of the files above | small |
 
 `SHA256.txt` format: one line per file, upper-case hash, two spaces, file name.
@@ -112,10 +112,14 @@ It builds two files from the same script:
 
 - `Fusely-<version>-x64-Setup.exe` — the full installer for a new PC, with
 the video tools. It also updates an older Fusely in place.
-- `Fusely-<version>-x64-Update.exe` — the same installer without `tools\`.
-The app's silent auto-update downloads this one (from 5.5.4), so it does not
-download the video tools again on every update. The tools already installed
-in `{app}\tools` stay as they are.
+- `Fusely-<version>-x64-Update.exe` — the same installer without `tools\`,
+built with `/DUpdateOnly=1`: no admin (`PrivilegesRequired=lowest`), no
+uninstaller, no icons or registry entries; the install folder comes from
+`HKLM\Software\Fusely\Setup`. The app's silent auto-update downloads this one
+(from 5.5.4), so it does not download the video tools again on every update.
+The full Setup grants the Users group write access to `{app}` with `icacls`,
+which lets the update installer replace files without a UAC prompt. The tools
+already installed in `{app}\tools` stay as they are.
 
 - `AppId=Fusely.DownloadManager` — this value must never change, or Windows
   treats the new build as a different program.

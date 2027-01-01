@@ -154,20 +154,35 @@ pub fn available_update(core: State<'_, Core>) -> Option<UpdateInfo> {
     read_release_check(&core.data_dir().join(APP_CHECK_FILE)).available
 }
 
+/// Takes the marker the silent installer leaves behind and reports whether this start is the
+/// new version. The marker is removed at once, so it is handled only once.
+fn take_update_marker(dir: &Path) -> Option<bool> {
+    let marker = dir.join(UPDATE_MARKER_FILE);
+    let version = std::fs::read_to_string(&marker).ok()?;
+    let _ = std::fs::remove_file(&marker);
+    Some(version.trim() == prism_core::APP_VERSION)
+}
+
 /// The updater's state for the window: downloading, ready to install, installing, or nothing.
 #[tauri::command]
 pub fn update_state(core: State<'_, Core>) -> UpdateState {
     let dir = core.data_dir();
     let mut state = read_update_state(&dir);
-    let marker = dir.join(UPDATE_MARKER_FILE);
-    if let Ok(version) = std::fs::read_to_string(&marker) {
-        // The silent installer ran: the app that starts now is the new version.
-        state.just_updated = version.trim() == prism_core::APP_VERSION;
-        state.phase = String::new();
-        state.version = String::new();
-        let _ = std::fs::remove_file(&marker);
+    if let Some(updated) = take_update_marker(&dir) {
+        // The silent installer ran: the app that starts now is the new version. A leftover
+        // "installing" state from an older start must not keep the banner on screen.
+        state = UpdateState { just_updated: updated, ..UpdateState::default() };
+    } else if state.phase == "installing" {
+        // No marker: the install never started (or an old version left this state behind).
+        state = UpdateState { just_updated: state.just_updated, ..UpdateState::default() };
     }
-    state
+    let out = state.clone();
+    if state.just_updated || state != read_update_state(&dir) {
+        // The "was updated" note is shown once; the saved state stays clean from now on.
+        let stored = UpdateState { just_updated: false, ..state };
+        let _ = save_update_state(&dir, &stored);
+    }
+    out
 }
 
 /// Only installs the updater can replace in place: the per-user setup (NSIS), the macOS app
@@ -198,7 +213,17 @@ pub async fn check_update(app: AppHandle) -> CmdResult<Option<UpdateInfo>> {
     if crate::packaged::is_packaged() {
         return Err("This installation is managed by Microsoft Store. Check for updates in the Store.".into());
     }
-    check_and_record(&app, false).await
+    let available = check_and_record(&app, false).await?;
+    // A manual check starts the download at once, instead of waiting for the next minute tick.
+    if available.as_ref().is_some_and(|info| info.can_install) {
+        let handle = app.clone();
+        tauri::async_runtime::spawn(async move {
+            if let Err(error) = auto_update_step(&handle).await {
+                tracing::info!(%error, "Fusely update download after a manual check");
+            }
+        });
+    }
+    Ok(available)
 }
 
 async fn check_and_record(app: &AppHandle, automatic: bool) -> CmdResult<Option<UpdateInfo>> {
@@ -436,9 +461,16 @@ async fn auto_update_step(app: &AppHandle) -> CmdResult<()> {
         let dir = core.data_dir();
         let offered = read_release_check(&dir.join(APP_CHECK_FILE)).available;
         let mut state = read_update_state(&dir);
-        if state.phase == "installing" {
-            // The app exited for the installer; nothing to do until the new version starts.
-            return Ok(());
+        if let Some(updated) = take_update_marker(&dir) {
+            // The silent installer ran: clear "installing" so the banner goes away.
+            state = UpdateState { just_updated: updated, ..UpdateState::default() };
+            let _ = save_update_state(&dir, &state);
+            let _ = app.emit("update-state", state.clone());
+        } else if state.phase == "installing" {
+            // No marker: an install that never started, or a state left by an older version.
+            state = UpdateState { just_updated: state.just_updated, ..UpdateState::default() };
+            let _ = save_update_state(&dir, &state);
+            let _ = app.emit("update-state", state.clone());
         }
         let Some(info) = offered.filter(|info| info.can_install) else {
             if matches!(state.phase.as_str(), "downloading" | "ready") {
@@ -540,6 +572,10 @@ async fn download_in_background(app: &AppHandle, info: &UpdateInfo) -> CmdResult
     save_update_state(&dir, &state)?;
     let _ = app.emit("update-state", &state);
     tracing::info!("update {} is ready to install", release.version);
+    // Nothing is downloading: install now instead of waiting for the next minute tick.
+    if core.active_count() == 0 {
+        install_cached(app, &state).await?;
+    }
     Ok(())
 }
 
@@ -569,7 +605,9 @@ async fn install_cached(app: &AppHandle, state: &UpdateState) -> CmdResult<()> {
     tracing::info!("installing update {} silently", state.version);
     shutdown_for_restart(app).await;
     let executable: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
-    let verb: Vec<u16> = "runas".encode_utf16().chain([0]).collect();
+    // No "runas": the update installer runs without admin rights and replaces the files of
+    // the installed folder directly, so Windows shows no admin prompt.
+    let verb: Vec<u16> = "open".encode_utf16().chain([0]).collect();
     let parameters: Vec<u16> = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART".encode_utf16().chain([0]).collect();
     let result = unsafe {
         ShellExecuteW(
